@@ -13,7 +13,7 @@
     display: flex; flex-direction: column; align-items: center; }
   .hero { position: relative; width: min(900px, 100vw); min-height: 100vh;
     display: flex; flex-direction: column; align-items: center; padding: 24px 16px 60px; }
-  span.know { position: fixed; top: 24px; right: 24px; display: block; }
+  span.know, a.know { position: fixed; top: 24px; right: 24px; display: block; }
   .know img { width: 130px; height: auto; display: block; }
   .title img, .sub img, .know img { mix-blend-mode: multiply; }
   .title img { width: min(560px, 86vw); height: auto; display: block; margin-top: 40px; }
@@ -43,9 +43,9 @@
 </head>
 <body>
 <main class="hero">
-  <span class="know" aria-hidden="true">
-    <img src="figma2/Know more.png" alt="">
-  </span>
+  <a class="know" href="faq.html" aria-label="Know more">
+    <img src="figma2/Know more.png" alt="Know more">
+  </a>
 
 <div id="stars"></div>
 
