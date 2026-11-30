@@ -237,7 +237,10 @@
         const s = await fetch(API + '/summarize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: data.text }),
+          body: JSON.stringify({
+            text: data.text,
+            alts: (data.pages || []).flatMap(pg => (pg.lines || []).filter(l => l.alt).map(l => l.alt)),
+          }),
         });
         if (my !== scanToken) return;
         if (!s.ok) throw new Error('summarize ' + s.status);
