@@ -47,6 +47,10 @@
   #out.summary ul { margin: 0; padding-left: 22px; }
   #out.summary li { margin-bottom: 4px; }
   #out.summary p.story { margin: 0; }
+  #out.summary button.use-alt { display: inline-block; margin-top: 8px; font: inherit; font-size: .8rem;
+    border: 1px solid var(--ink); background: transparent; color: var(--ink);
+    padding: 4px 10px; cursor: pointer; border-radius: 4px; }
+  #out.summary button.use-alt:hover { opacity: .7; }
   .back { display: inline-block; margin-top: 24px; color: var(--muted);
     font-size: .9rem; text-decoration: none; }
   .back:hover { opacity: .7; }
@@ -140,7 +144,7 @@
     read(pendingFile, scanToken);
   };
   const API = 'http://127.0.0.1:8000';
-  function renderSummary(text) {
+  function renderSummary(text, fullText, pageCount) {
     const out = document.getElementById('out');
     out.textContent = '';
     out.classList.add('summary');
@@ -184,6 +188,26 @@
     story.className = 'story';
     story.textContent = secs.story.trim();
     out.append(h3, au, h4, ul, h4b, story);
+    // รูปสั้นๆ (หน้าเดียว ข้อความไม่เยอะ): แปะข้อความเต็มให้คัดลอกด้วย
+    // งานวิจัยยาวๆ ข้ามไปเพราะมีแต่สรุปก็พอ
+    if ((pageCount || 1) <= 1 && fullText && fullText.trim().length <= 600) {
+      const h4c = document.createElement('h4');
+      h4c.textContent = 'ข้อความในภาพ';
+      const pre = document.createElement('p');
+      pre.className = 'story';
+      pre.style.whiteSpace = 'pre-wrap';
+      pre.textContent = fullText.trim();
+      const cp = document.createElement('button');
+      cp.className = 'use-alt';
+      cp.textContent = 'คัดลอกข้อความ';
+      cp.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(fullText.trim());
+          cp.textContent = 'คัดลอกแล้ว ✓';
+        } catch (e) { cp.textContent = 'คัดลอกไม่ได้ ให้ลากคลุมเอง'; }
+      };
+      out.append(h4c, pre, cp);
+    }
   }
   async function read(f, my) {
     const out = document.getElementById('out');
@@ -219,7 +243,7 @@
         if (!s.ok) throw new Error('summarize ' + s.status);
         const sj = await s.json();
         if (my !== scanToken) return;
-        renderSummary(sj.summary);
+        renderSummary(sj.summary, data.text, (data.pages || []).length);
       } catch (e2) {
         if (my !== scanToken) return;
         out.textContent =
