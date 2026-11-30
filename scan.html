@@ -72,6 +72,9 @@
       </div>
       <img id="preview" alt="scan preview">
       <button id="scanBtn">scan this file →</button>
+      <label style="display:block;margin-top:8px;font-size:.8rem;cursor:pointer">
+        <input type="checkbox" id="fastMode" checked> fast mode (1 engine, no deskew)
+      </label>
     </div>
     <div class="side">
       <h2>Your text</h2>
@@ -175,7 +178,8 @@
     try {
       const fd = new FormData();
       fd.append('file', f);
-      const r = await fetch(API + '/ocr?second=true', { method: 'POST', body: fd });
+      const fast = document.getElementById('fastMode').checked;
+      const r = await fetch(API + '/ocr?second=true&fast=' + fast, { method: 'POST', body: fd });
       if (my !== scanToken) return; // ไฟล์ใหม่มาแล้ว ทิ้งผลเก่า
       if (!r.ok) throw new Error('OCR ' + r.status);
       const data = await r.json();
