@@ -40,6 +40,13 @@
   .side h2 { font-size: .95rem; font-weight: 400; margin: 0 0 8px; }
   .side p { font-size: .85rem; color: var(--muted); }
   #out { white-space: pre-wrap; font-size: .9rem; margin-top: 12px; overflow-wrap: anywhere; }
+  #out.summary { white-space: normal; font-family: "Segoe UI", Tahoma, "Leelawadee UI", "Noto Sans Thai", sans-serif; line-height: 1.9; }
+  #out.summary h3 { font-size: 1.15rem; margin: 0 0 4px; }
+  #out.summary .author { color: var(--muted); font-size: .85rem; margin-bottom: 14px; }
+  #out.summary h4 { font-size: .95rem; margin: 16px 0 6px; }
+  #out.summary ul { margin: 0; padding-left: 22px; }
+  #out.summary li { margin-bottom: 4px; }
+  #out.summary p.story { margin: 0; }
   .back { display: inline-block; margin-top: 24px; color: var(--muted);
     font-size: .9rem; text-decoration: none; }
   .back:hover { opacity: .7; }
@@ -133,8 +140,54 @@
     read(pendingFile, scanToken);
   };
   const API = 'http://127.0.0.1:8000';
+  function renderSummary(text) {
+    const out = document.getElementById('out');
+    out.textContent = '';
+    out.classList.add('summary');
+    const secs = { title: '', author: '', points: [], story: '' };
+    let mode = '';
+    text.split('\n').forEach(raw => {
+      const line = raw.trim();
+      if (/^ชื่อเรื่อง\s*:/.test(line)) { secs.title = line.replace(/^ชื่อเรื่อง\s*:/, '').trim(); mode = ''; }
+      else if (/^ชื่อผู้แต่ง\s*:/.test(line)) { secs.author = line.replace(/^ชื่อผู้แต่ง\s*:/, '').trim(); mode = ''; }
+      else if (/^เรื่องที่ควรรู้\s*:/.test(line)) {
+        const rest = line.replace(/^เรื่องที่ควรรู้\s*:/, '').trim();
+        if (rest) secs.points.push(rest);
+        mode = 'points';
+      }
+      else if (/^เนื้อเรื่อง\s*:/.test(line)) {
+        const rest = line.replace(/^เนื้อเรื่อง\s*:/, '').trim();
+        if (rest) secs.story += rest + ' ';
+        mode = 'story';
+      }
+      else if (!line) { mode = mode === 'points' ? '' : mode; }
+      else if (mode === 'points' || /^[-•]/.test(line)) { secs.points.push(line.replace(/^[-•]\s*/, '')); mode = 'points'; }
+      else if (mode === 'story') { secs.story += line + ' '; }
+      else if (!secs.title) { secs.title = line; }
+    });
+    const h3 = document.createElement('h3');
+    h3.textContent = secs.title || 'สรุป';
+    const au = document.createElement('div');
+    au.className = 'author';
+    au.textContent = 'โดย ' + (secs.author || 'ไม่ระบุ');
+    const h4 = document.createElement('h4');
+    h4.textContent = 'เรื่องที่ควรรู้';
+    const ul = document.createElement('ul');
+    secs.points.forEach(p => {
+      const li = document.createElement('li');
+      li.textContent = p;
+      ul.appendChild(li);
+    });
+    const h4b = document.createElement('h4');
+    h4b.textContent = 'เนื้อเรื่อง';
+    const story = document.createElement('p');
+    story.className = 'story';
+    story.textContent = secs.story.trim();
+    out.append(h3, au, h4, ul, h4b, story);
+  }
   async function read(f, my) {
     const out = document.getElementById('out');
+    out.classList.remove('summary');
     const t0 = Date.now();
     out.textContent = 'reading… 0s';
     const timer = setInterval(() => {
@@ -166,7 +219,7 @@
         if (!s.ok) throw new Error('summarize ' + s.status);
         const sj = await s.json();
         if (my !== scanToken) return;
-        out.textContent = '—— summary ——\n' + sj.summary;
+        renderSummary(sj.summary);
       } catch (e2) {
         if (my !== scanToken) return;
         out.textContent =
