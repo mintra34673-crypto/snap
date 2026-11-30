@@ -53,12 +53,19 @@
     </div>
     <div id="msg"></div>
   </div>
-  <br><a class="back" href="login.html">← back</a>
+  <br><a class="back" href="scans.html">← back</a>
 </div>
 <script>
   const nameInput = document.getElementById('scanName');
   const msg = document.getElementById('msg');
   let theme = 'yellow';
+  function getList() {
+    try { return JSON.parse(localStorage.getItem('snap_scans') || '[]'); }
+    catch (e) { return []; }
+  }
+  function setList(l) {
+    try { localStorage.setItem('snap_scans', JSON.stringify(l)); } catch (e) {}
+  }
   try {
     const saved = JSON.parse(localStorage.getItem('snap_settings') || '{}');
     if (saved.scanName) nameInput.value = saved.scanName;
@@ -71,7 +78,14 @@
   document.getElementById('saveBtn').onclick = () => {
     const scanName = nameInput.value.trim();
     if (!scanName) { msg.textContent = 'please name your scan first.'; return; }
-    try { localStorage.setItem('snap_settings', JSON.stringify({ scanName, theme })); } catch (e) {}
+    const list = getList();
+    const id = 's' + Date.now();
+    list.push({ id, name: scanName, theme });
+    setList(list);
+    try {
+      localStorage.setItem('snap_settings', JSON.stringify({ scanName, theme }));
+      localStorage.setItem('snap_current', id);
+    } catch (e) {}
     location.href = 'scan.html';
   };
 </script>

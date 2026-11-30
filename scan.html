@@ -84,15 +84,23 @@
     </div>
   </div>
   <input id="file" type="file" accept="image/*,.pdf">
-  <br><a class="back" href="settings.html">← settings</a>
+  <br><a class="back" href="scans.html">← my scans</a>
 </div>
 <script>
   const COLORS = { yellow: '#ffda62', pink: '#e8a0e8', green: '#8fd0a0', black: '#1c1c1c' };
   let theme = 'yellow';
   try {
-    const s = JSON.parse(localStorage.getItem('snap_settings') || '{}');
-    if (s.scanName) document.getElementById('title').textContent = s.scanName;
-    if (s.theme && COLORS[s.theme]) theme = s.theme;
+    const cur = localStorage.getItem('snap_current');
+    const list = JSON.parse(localStorage.getItem('snap_scans') || '[]');
+    const it = list.find(x => x.id === cur) || list[list.length - 1];
+    if (it) {
+      document.getElementById('title').textContent = it.name;
+      if (COLORS[it.theme]) theme = it.theme;
+    } else {
+      const s = JSON.parse(localStorage.getItem('snap_settings') || '{}');
+      if (s.scanName) document.getElementById('title').textContent = s.scanName;
+      if (s.theme && COLORS[s.theme]) theme = s.theme;
+    }
   } catch (e) {}
   document.body.dataset.theme = theme;
   const star = document.getElementById('themeStar');

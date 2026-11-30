@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>my scans — Snap word</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #fff;
+    font-family: ui-monospace, "Courier New", Menlo, monospace; color: #1c1c1c;
+    display: flex; justify-content: center; }
+  .wrap { width: min(560px, 92vw); padding: 48px 16px 80px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; }
+  .head h1 { font-size: 1.2rem; margin: 0; }
+  .head .who { font-size: .8rem; color: #555; }
+  .head button.link { border: 0; background: none; cursor: pointer; font: inherit;
+    font-size: .95rem; margin-left: 12px; padding: 4px; }
+  .head button.link:hover { opacity: .6; }
+  .new { display: inline-block; margin: 18px 0 6px; font-size: .95rem;
+    color: #1c1c1c; text-decoration: underline wavy #e8a0e8 1.5px;
+    text-underline-offset: 4px; }
+  .new:hover { opacity: .7; }
+  .card { border: 2px solid #1c1c1c; border-radius: 22px; padding: 18px 24px;
+    margin: 14px auto; max-width: 460px; }
+  .card .name { font-size: 1rem; cursor: pointer; }
+  .card .name:hover { opacity: .65; }
+  .row { display: flex; justify-content: space-between; margin-top: 14px; }
+  button.link { border: 0; background: none; cursor: pointer; font: inherit;
+    font-size: .9rem; padding: 4px 2px; color: #1c1c1c; }
+  button.link:hover { opacity: .6; }
+  button.danger:hover { color: #b00020; }
+  .confirm p { margin: 6px 0 10px; font-size: .9rem; }
+  .rename { display: flex; gap: 8px; margin-top: 12px; }
+  .rename input { flex: 1; font: inherit; font-size: .9rem; padding: 8px 10px;
+    border: 2px dashed #1c1c1c; border-radius: 6px; }
+  .empty { color: #555; font-size: .9rem; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>my scans</h1>
+    <div>
+      <span class="who" id="who"></span>
+      <button class="link" id="signOut">sign out</button>
+    </div>
+  </div>
+  <a class="new" href="settings.html">+ make a new scans</a>
+  <div id="list"></div>
+  <p class="empty" id="empty" style="display:none">no scans yet — make one above ↑</p>
+</div>
+<script>
+  const $ = id => document.getElementById(id);
+  function load() {
+    try { return JSON.parse(localStorage.getItem('snap_scans') || '[]'); }
+    catch (e) { return []; }
+  }
+  function save(list) {
+    try { localStorage.setItem('snap_scans', JSON.stringify(list)); } catch (e) {}
+  }
+  // ย้ายของเก่า (settings เดี่ยว) เข้าลิสต์ครั้งแรก
+  (function migrate() {
+    if (load().length) return;
+    try {
+      const s = JSON.parse(localStorage.getItem('snap_settings') || '{}');
+      if (s.scanName) save([{ id: 's' + Date.now(), name: s.scanName, theme: s.theme || 'yellow' }]);
+    } catch (e) {}
+  })();
+  $('who').textContent = localStorage.getItem('snap_user') || '';
+  $('signOut').onclick = () => {
+    localStorage.removeItem('snap_user');
+    localStorage.removeItem('snap_current');
+    location.href = 'index.html';
+  };
+  function render() {
+    const box = $('list');
+    box.textContent = '';
+    const list = load();
+    $('empty').style.display = list.length ? 'none' : 'block';
+    list.forEach(sc => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const nm = document.createElement('div');
+      nm.className = 'name';
+      nm.textContent = sc.name;
+      nm.title = 'open';
+      nm.onclick = () => {
+        try { localStorage.setItem('snap_current', sc.id); } catch (e) {}
+        location.href = 'scan.html';
+      };
+      const row = document.createElement('div');
+      row.className = 'row';
+      const edit = document.createElement('button');
+      edit.className = 'link';
+      edit.textContent = 'edit';
+      const del = document.createElement('button');
+      del.className = 'link danger';
+      del.textContent = 'delete';
+      row.append(edit, del);
+      card.append(nm, row);
+      edit.onclick = () => {
+        row.textContent = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'rename';
+        const inp = document.createElement('input');
+        inp.value = sc.name;
+        inp.setAttribute('aria-label', 'scan name');
+        const ok = document.createElement('button');
+        ok.className = 'link';
+        ok.textContent = 'save';
+        ok.onclick = () => {
+          const v = inp.value.trim();
+          if (!v) return;
+          const l = load();
+          const it = l.find(x => x.id === sc.id);
+          if (it) it.name = v;
+          save(l);
+          render();
+        };
+        wrap.append(inp, ok);
+        row.appendChild(wrap);
+        inp.focus();
+      };
+      del.onclick = () => {
+        row.textContent = '';
+        const c = document.createElement('div');
+        c.className = 'confirm';
+        const p = document.createElement('p');
+        p.textContent = sc.name + ' — delete it and everything in its windows?';
+        const keep = document.createElement('button');
+        keep.className = 'link';
+        keep.textContent = 'keep it';
+        const yes = document.createElement('button');
+        yes.className = 'link danger';
+        yes.textContent = 'delete';
+        const r2 = document.createElement('div');
+        r2.className = 'row';
+        r2.append(keep, yes);
+        c.append(p, r2);
+        row.appendChild(c);
+        keep.onclick = render;
+        yes.onclick = () => {
+          save(load().filter(x => x.id !== sc.id));
+          render();
+        };
+      };
+      box.appendChild(card);
+    });
+  }
+  render();
+</script>
+</body>
+</html>
