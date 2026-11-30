@@ -79,8 +79,11 @@
     <div class="side">
       <h2>Your text</h2>
       <p>your text will show up here</p>
-      <div id="lines"></div>
       <div id="out"></div>
+      <details id="lineBox" style="display:none;margin-top:12px">
+        <summary style="cursor:pointer;font-size:.85rem">ดูรายบรรทัด</summary>
+        <div id="lines"></div>
+      </details>
     </div>
   </div>
   <input id="file" type="file" accept="image/*,.pdf">
@@ -130,6 +133,7 @@
       drop.classList.add('has-file');
     }
     document.getElementById('lines').textContent = '';
+    document.getElementById('lineBox').style.display = 'none';
     document.getElementById('out').textContent = 'press “scan this file →” when ready';
     scanBtn.style.display = 'inline-block';
     scanBtn.disabled = false;
@@ -172,10 +176,12 @@
         box.appendChild(row);
       });
     });
+    document.getElementById('lineBox').style.display = box.children.length ? '' : 'none';
   }
   async function read(f, my) {
     const out = document.getElementById('out');
     document.getElementById('lines').textContent = '';
+    document.getElementById('lineBox').style.display = 'none';
     const t0 = Date.now();
     out.textContent = 'reading… 0s';
     const timer = setInterval(() => {
