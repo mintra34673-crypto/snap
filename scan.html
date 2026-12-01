@@ -80,6 +80,7 @@
       <label style="display:block;margin-top:8px;font-size:.8rem;cursor:pointer">
         <input type="checkbox" id="fastMode" checked> fast mode (1 engine, no deskew)
       </label>
+      <input id="hintBox" placeholder="คำใบ้ (เช่น ดูถูก, ชื่อคน) — เว้นว่างได้" style="display:block;margin:8px auto 0;font:inherit;font-size:.8rem;padding:6px 10px;border:1px dashed var(--ink);border-radius:6px;background:transparent;color:var(--ink);width:90%;max-width:280px">
     </div>
     <div class="side">
       <h2>Your text</h2>
@@ -113,6 +114,9 @@
   const file = document.getElementById('file');
   const drop = document.getElementById('drop');
   drop.onclick = () => file.click();
+  for (const el of document.querySelectorAll('#hintBox, #drop label')) {
+    el.addEventListener('click', e => e.stopPropagation());
+  }
   drop.ondragover = e => e.preventDefault();
   drop.ondrop = e => { e.preventDefault(); if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); };
   file.onchange = () => { if (file.files[0]) pick(file.files[0]); };
@@ -222,8 +226,10 @@
     try {
       const fd = new FormData();
       fd.append('file', f);
-      const fast = document.getElementById('fastMode').checked;
-      const r = await fetch(API + '/ocr?second=true&fast=' + fast, { method: 'POST', body: fd });
+      const hint = document.getElementById('hintBox').value.trim();
+      // มีคำใบ้ต้องเทียบ 2 เครื่องเสมอ โหมดเร็วใช้ไม่ได้
+      const fast = document.getElementById('fastMode').checked && !hint;
+      const r = await fetch(API + '/ocr?second=true&fast=' + fast + '&hint=' + encodeURIComponent(hint), { method: 'POST', body: fd });
       if (my !== scanToken) return; // ไฟล์ใหม่มาแล้ว ทิ้งผลเก่า
       if (!r.ok) throw new Error('OCR ' + r.status);
       const data = await r.json();
