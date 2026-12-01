@@ -248,23 +248,8 @@
     const story = document.createElement('p');
     story.className = 'story';
     story.textContent = secs.story.trim();
-    out.append(h3, au, h4, ul, h4b, story);
-    // จุดที่ไม่มั่นใจ: บรรทัดที่ติดธง (เหลือง/ชมพู) พร้อมคำอ่านสำรอง
-    flags = flags || [];
-    if (flags.length) {
-      const h4d = document.createElement('h4');
-      h4d.textContent = 'จุดที่ไม่มั่นใจ (' + flags.length + ')';
-      out.appendChild(h4d);
-      const ul2 = document.createElement('ul');
-      flags.forEach(fl => {
-        const li = document.createElement('li');
-        li.textContent = fl.text + (fl.alt ? '  ↔ อีกเครื่องอ่านว่า: ' + fl.alt : '') +
-          (fl.note ? ' [' + fl.note + ']' : '');
-        ul2.appendChild(li);
-      });
-      out.appendChild(ul2);
-    }
-    // แปะข้อความเต็มในภาพให้คัดลอกด้วย (ยาวแค่ไหนก็โชว์)
+    out.append(h3, au);
+    // ข้อความในภาพไว้บนสุด
     if (fullText && fullText.trim()) {
       const h4c = document.createElement('h4');
       h4c.textContent = 'ข้อความในภาพ';
@@ -282,6 +267,22 @@
         } catch (e) { cp.textContent = 'คัดลอกไม่ได้ ให้ลากคลุมเอง'; }
       };
       out.append(h4c, pre, cp);
+    }
+    out.append(h4, ul, h4b, story);
+    // จุดที่ไม่มั่นใจ: บรรทัดที่ติดธง (เหลือง/ชมพู) พร้อมคำอ่านสำรอง
+    flags = flags || [];
+    if (flags.length) {
+      const h4d = document.createElement('h4');
+      h4d.textContent = 'จุดที่ไม่มั่นใจ (' + flags.length + ')';
+      out.appendChild(h4d);
+      const ul2 = document.createElement('ul');
+      flags.forEach(fl => {
+        const li = document.createElement('li');
+        li.textContent = fl.text + (fl.alt ? '  ↔ อีกเครื่องอ่านว่า: ' + fl.alt : '') +
+          (fl.note ? ' [' + fl.note + ']' : '');
+        ul2.appendChild(li);
+      });
+      out.appendChild(ul2);
     }
   }
   async function read(f, my) {
