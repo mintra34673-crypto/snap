@@ -264,9 +264,8 @@
       });
       out.appendChild(ul2);
     }
-    // รูปสั้นๆ (หน้าเดียว ข้อความไม่เยอะ): แปะข้อความเต็มให้คัดลอกด้วย
-    // งานวิจัยยาวๆ ข้ามไปเพราะมีแต่สรุปก็พอ
-    if ((pageCount || 1) <= 1 && fullText && fullText.trim().length <= 600) {
+    // แปะข้อความเต็มในภาพให้คัดลอกด้วย (ยาวแค่ไหนก็โชว์)
+    if (fullText && fullText.trim()) {
       const h4c = document.createElement('h4');
       h4c.textContent = 'ข้อความในภาพ';
       const pre = document.createElement('p');
