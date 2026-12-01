@@ -197,10 +197,22 @@
     scanBtn.disabled = true;
     read(pendingFile, scanToken);
   };
-  function renderSummary(text, fullText, pageCount) {
+  function renderSummary(text, fullText, pageCount, conf) {
     const out = document.getElementById('out');
     out.textContent = '';
     out.classList.add('summary');
+    if (conf && conf.confidence !== null && conf.confidence !== undefined) {
+      const c = document.createElement('div');
+      c.className = 'author';
+      c.textContent = 'ความมั่นใจ ~' + conf.confidence + '% (ตรงกัน ' +
+        conf.counts.passed + ' จาก ' + conf.counts.checked + ' บรรทัดที่ตรวจแล้ว)';
+      out.appendChild(c);
+    } else {
+      const c = document.createElement('div');
+      c.className = 'author';
+      c.textContent = 'โหมดเครื่องเดียว — ยังไม่ได้ตรวจข้าม';
+      out.appendChild(c);
+    }
     const secs = { title: '', author: '', points: [], story: '' };
     let mode = '';
     text.split('\n').forEach(raw => {
@@ -299,7 +311,8 @@
         if (!s.ok) throw new Error('summarize ' + s.status);
         const sj = await s.json();
         if (my !== scanToken) return;
-        renderSummary(sj.summary, data.text, (data.pages || []).length);
+        renderSummary(sj.summary, data.text, (data.pages || []).length,
+          { confidence: data.confidence, counts: data.counts });
       } catch (e2) {
         if (my !== scanToken) return;
         out.textContent =
