@@ -197,7 +197,7 @@
     scanBtn.disabled = true;
     read(pendingFile, scanToken);
   };
-  function renderSummary(text, fullText, pageCount, conf) {
+  function renderSummary(text, fullText, pageCount, conf, flags) {
     const out = document.getElementById('out');
     out.textContent = '';
     out.classList.add('summary');
@@ -253,6 +253,21 @@
     story.className = 'story';
     story.textContent = secs.story.trim();
     out.append(h3, au, h4, ul, h4b, story);
+    // จุดที่ไม่มั่นใจ: บรรทัดที่ติดธง (เหลือง/ชมพู) พร้อมคำอ่านสำรอง
+    flags = flags || [];
+    if (flags.length) {
+      const h4d = document.createElement('h4');
+      h4d.textContent = 'จุดที่ไม่มั่นใจ (' + flags.length + ')';
+      out.appendChild(h4d);
+      const ul2 = document.createElement('ul');
+      flags.forEach(fl => {
+        const li = document.createElement('li');
+        li.textContent = fl.text + (fl.alt ? '  ↔ อีกเครื่องอ่านว่า: ' + fl.alt : '') +
+          (fl.note ? ' [' + fl.note + ']' : '');
+        ul2.appendChild(li);
+      });
+      out.appendChild(ul2);
+    }
     // รูปสั้นๆ (หน้าเดียว ข้อความไม่เยอะ): แปะข้อความเต็มให้คัดลอกด้วย
     // งานวิจัยยาวๆ ข้ามไปเพราะมีแต่สรุปก็พอ
     if ((pageCount || 1) <= 1 && fullText && fullText.trim().length <= 600) {
@@ -311,8 +326,11 @@
         if (!s.ok) throw new Error('summarize ' + s.status);
         const sj = await s.json();
         if (my !== scanToken) return;
+        const flags = (data.pages || []).flatMap(pg => (pg.lines || [])
+          .filter(l => l.status === 'NEEDS_REVIEW' || l.status === 'UNREADABLE')
+          .map(l => ({ text: l.text, alt: l.alt || '', note: l.note || '' })));
         renderSummary(sj.summary, data.text, (data.pages || []).length,
-          { confidence: data.confidence, counts: data.counts });
+          { confidence: data.confidence, counts: data.counts }, flags);
       } catch (e2) {
         if (my !== scanToken) return;
         out.textContent =
