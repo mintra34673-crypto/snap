@@ -320,6 +320,8 @@
           body: JSON.stringify({
             text: data.text,
             alts: (data.pages || []).flatMap(pg => (pg.lines || []).filter(l => l.alt).map(l => l.alt)),
+            disputed: (data.pages || []).flatMap(pg => (pg.lines || [])
+              .filter(l => l.alt).map(l => ({ a: l.text, b: l.alt }))),
           }),
         });
         if (my !== scanToken) return;
