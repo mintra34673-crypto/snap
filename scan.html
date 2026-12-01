@@ -59,6 +59,19 @@
     padding: 10px 26px; cursor: pointer; border-radius: 8px; }
   #scanBtn:hover { opacity: .8; }
   #scanBtn:disabled { opacity: .4; cursor: wait; }
+  #apiBtn { font: inherit; font-size: .8rem; border: 1px solid var(--ink);
+    background: transparent; color: var(--ink); padding: 4px 12px;
+    cursor: pointer; border-radius: 20px; }
+  #apiBtn:hover { opacity: .7; }
+  #apiBox { display: none; margin-top: 18px; border: 1px solid var(--ink);
+    border-radius: 8px; padding: 14px 16px; }
+  #apiBox h4 { margin: 12px 0 6px; font-size: .85rem; }
+  #apiBox h4:first-child { margin-top: 0; }
+  #apiBox pre { background: rgba(0,0,0,.06); padding: 10px 12px; border-radius: 6px;
+    overflow-x: auto; font-size: .75rem; line-height: 1.6; margin: 0; }
+  #apiBox button.copy { font: inherit; font-size: .75rem; margin-top: 6px;
+    border: 1px solid var(--ink); background: transparent; color: var(--ink);
+    padding: 3px 10px; cursor: pointer; border-radius: 4px; }
 </style>
 </head>
 <body data-theme="yellow">
@@ -89,8 +102,48 @@
   </div>
   <input id="file" type="file" accept="image/*,.pdf">
   <br><a class="back" href="scans.html">← my scans</a>
+  <button id="apiBtn">&lt;/&gt; API code</button>
+  <div id="apiBox">
+    <h4>curl</h4>
+    <pre id="apiCurl"></pre>
+    <button class="copy" data-copy="apiCurl">copy</button>
+    <h4>python</h4>
+    <pre id="apiPy"></pre>
+    <button class="copy" data-copy="apiPy">copy</button>
+  </div>
 </div>
 <script>
+  const API = 'http://127.0.0.1:8000';
+  document.getElementById('apiCurl').textContent =
+    '# OCR อ่านรูป/PDF\ncurl -X POST "' + API + '/ocr?second=true&fast=false" \\\n' +
+    '  -F "file=@document.jpg"\n\n' +
+    '# สรุปข้อความ (ส่ง text ที่ได้จาก /ocr)\n' +
+    'curl -X POST "' + API + '/summarize" \\\n' +
+    '  -H "Content-Type: application/json" \\\n' +
+    '  -d \'{"text": "..."}\'';
+  document.getElementById('apiPy').textContent =
+    'import requests\n\n' +
+    'API = "' + API + '"\n\n' +
+    '# OCR อ่านรูป/PDF\n' +
+    'with open("document.jpg", "rb") as f:\n' +
+    '    r = requests.post(API + "/ocr", params={"second": True},\n' +
+    '                      files={"file": f}, timeout=600)\n' +
+    'text = r.json()["text"]\n\n' +
+    '# สรุปข้อความ\n' +
+    's = requests.post(API + "/summarize", json={"text": text}, timeout=300)\n' +
+    'print(s.json()["summary"])';
+  document.getElementById('apiBtn').onclick = () => {
+    const box = document.getElementById('apiBox');
+    box.style.display = box.style.display === 'block' ? 'none' : 'block';
+  };
+  document.querySelectorAll('#apiBox button.copy').forEach(b => {
+    b.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);
+        b.textContent = 'copied ✓';
+      } catch (e) { b.textContent = 'copy ไม่ได้ ให้ลากคลุมเอง'; }
+    };
+  });
   const COLORS = { yellow: '#ffda62', pink: '#e8a0e8', green: '#8fd0a0', black: '#1c1c1c' };
   let theme = 'yellow';
   try {
@@ -144,7 +197,6 @@
     scanBtn.disabled = true;
     read(pendingFile, scanToken);
   };
-  const API = 'http://127.0.0.1:8000';
   function renderSummary(text, fullText, pageCount) {
     const out = document.getElementById('out');
     out.textContent = '';
