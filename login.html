@@ -14,7 +14,9 @@
     font-family: "Baloo 2", "Segoe UI", Tahoma, sans-serif;
     display: flex; align-items: center; justify-content: center;
     position: relative; overflow: hidden; }
-  .cloud { position: absolute; background: #cfc6f2; opacity: .8; border-radius: 50%; }
+  .cloud { position: absolute; }
+  .cloud, .cloud i { background: #cdc5f0; border-radius: 50%; }
+  .cloud i { position: absolute; display: block; }
   .star4 { position: absolute; color: var(--mint); font-size: 1.1rem; }
   .bunny { position: absolute; left: 8%; bottom: 40px; width: 96px; }
   .bunny img { width: 100%; height: auto; display: block; }
@@ -45,11 +47,26 @@
 </style>
 </head>
 <body>
-  <span class="cloud" style="width:170px;height:64px;top:56px;left:5%"></span>
-  <span class="cloud" style="width:130px;height:52px;top:140px;right:8%"></span>
-  <span class="cloud" style="width:100px;height:44px;bottom:120px;right:18%"></span>
-  <span class="cloud" style="width:150px;height:58px;top:46%;left:2%"></span>
-  <span class="cloud" style="width:110px;height:46px;bottom:6%;left:40%"></span>
+  <div class="cloud" style="width:170px;height:52px;top:7%;left:5%">
+    <i style="width:64px;height:64px;left:22px;top:-30px"></i>
+    <i style="width:46px;height:46px;left:76px;top:-20px"></i>
+    <i style="width:34px;height:34px;left:114px;top:-10px"></i>
+  </div>
+  <div class="cloud" style="width:140px;height:46px;top:17%;right:6%">
+    <i style="width:54px;height:54px;left:18px;top:-25px"></i>
+    <i style="width:38px;height:38px;left:62px;top:-16px"></i>
+    <i style="width:28px;height:28px;left:94px;top:-8px"></i>
+  </div>
+  <div class="cloud" style="width:120px;height:40px;bottom:14%;right:16%">
+    <i style="width:46px;height:46px;left:16px;top:-22px"></i>
+    <i style="width:32px;height:32px;left:54px;top:-14px"></i>
+    <i style="width:24px;height:24px;left:80px;top:-7px"></i>
+  </div>
+  <div class="cloud" style="width:150px;height:48px;top:52%;left:2%">
+    <i style="width:58px;height:58px;left:20px;top:-27px"></i>
+    <i style="width:42px;height:42px;left:68px;top:-18px"></i>
+    <i style="width:30px;height:30px;left:102px;top:-9px"></i>
+  </div>
   <span class="star4" style="top:26%;right:24%">✦</span>
   <span class="star4" style="top:60%;left:14%">✦</span>
   <span class="bunny"><img src="assets/bunny.png" alt="mascot"></span>
