@@ -3,82 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Snap word — Snap it, get the word</title>
+<title>OCR — snap it, get the word.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --ink: #4e4e4e; --teal: #7ce9de; --star: #ffda62; }
+  :root {
+    --indigo: #3f3d91; --indigo-deep: #35337e; --mint: #5fe8a3;
+    --cream: #fffbe9; --pink: #f7a8c4; --yellow: #ffe37e;
+    --sky: #c9eded; --lav: #d9cff2; --ink: #2e2c66; --muted: #6f6da3;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background-color: #fffef7;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg opacity='.55'%3E%3Cpath d='M0,-10 L2.9,-3.1 L9.5,-3.1 L4.7,1.2 L6.2,8 L0,4 L-6.2,8 L-4.7,1.2 L-9.5,-3.1 L-2.9,-3.1 Z' fill='%23e8a0bf' transform='translate(30,40)'/%3E%3Cpath d='M0,-10 L2.9,-3.1 L9.5,-3.1 L4.7,1.2 L6.2,8 L0,4 L-6.2,8 L-4.7,1.2 L-9.5,-3.1 L-2.9,-3.1 Z' fill='%23a0c8e8' transform='translate(120,20) scale(.8)'/%3E%3Cpath d='M0,-10 L2.9,-3.1 L9.5,-3.1 L4.7,1.2 L6.2,8 L0,4 L-6.2,8 L-4.7,1.2 L-9.5,-3.1 L-2.9,-3.1 Z' fill='%238fd0a0' transform='translate(200,90) scale(1.1)'/%3E%3Cpath d='M0,-10 L2.9,-3.1 L9.5,-3.1 L4.7,1.2 L6.2,8 L0,4 L-6.2,8 L-4.7,1.2 L-9.5,-3.1 L-2.9,-3.1 Z' fill='%23a08050' transform='translate(70,150) scale(.9)'/%3E%3Cpath d='M0,-10 L2.9,-3.1 L9.5,-3.1 L4.7,1.2 L6.2,8 L0,4 L-6.2,8 L-4.7,1.2 L-9.5,-3.1 L-2.9,-3.1 Z' fill='%23e88080' transform='translate(170,200)'/%3E%3Cpath d='M0,-10 L2.9,-3.1 L9.5,-3.1 L4.7,1.2 L6.2,8 L0,4 L-6.2,8 L-4.7,1.2 L-9.5,-3.1 L-2.9,-3.1 Z' fill='%23a0c8e8' transform='translate(235,160) scale(.7)'/%3E%3C/g%3E%3C/svg%3E");
-    font-family: "Segoe UI", Tahoma, sans-serif; color: var(--ink);
-    display: flex; flex-direction: column; align-items: center; }
-  .hero { position: relative; width: min(900px, 100vw); min-height: 100vh;
-    display: flex; flex-direction: column; align-items: center; padding: 24px 16px 60px; }
-  span.know, a.know { position: fixed; top: 24px; right: 24px; display: block; }
-  .know img { width: 130px; height: auto; display: block; }
-  .title img, .sub img, .know img { mix-blend-mode: multiply; }
-  .title img { width: min(560px, 86vw); height: auto; display: block; margin-top: 40px; }
-  .sub img { width: min(340px, 70vw); height: auto; display: block; margin: 10px 0 6px; }
-  a.folder-wrap { display: block; position: relative; width: min(430px, 82vw);
-    margin-top: 8px; }
-  .folder-wrap img.folder { width: 100%; height: auto; display: block;
-    animation: float 3s ease-in-out infinite; }
-  @keyframes float {
-    0%,100% { transform: translateY(0) rotate(-.6deg); }
-    50% { transform: translateY(-12px) rotate(.6deg); } }
-  #stars { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
-  #stars .star { position: absolute; }
-  .star { position: absolute; color: var(--star); line-height: 1;
-    text-shadow: 0 0 12px var(--star), 0 0 28px var(--star);
-    animation: fall var(--fall, 11s) linear infinite, twinkle 1.8s ease-in-out infinite;
-    user-select: none; }
-  @keyframes fall {
-    0% { translate: 0 -6vh; opacity: 0; }
-    12% { opacity: 1; }
-    88% { opacity: 1; }
-    100% { translate: 0 62vh; opacity: 0; } }
-  @keyframes twinkle {
-    0%,100% { opacity: 1; transform: scale(1) rotate(0deg); }
-    50% { opacity: .45; transform: scale(.75) rotate(15deg); } }
+  body { margin: 0; background: var(--cream); color: var(--ink);
+    font-family: "Baloo 2", "Segoe UI", Tahoma, sans-serif; }
+  /* nav */
+  .nav { display: flex; align-items: center; gap: 18px; padding: 14px 28px;
+    background: var(--indigo); color: #fff; font-weight: 600; }
+  .nav .logo { font-weight: 800; font-size: 1.1rem; letter-spacing: 1px; }
+  .nav .spacer { flex: 1; }
+  .nav a { color: #fff; text-decoration: none; font-size: .85rem; opacity: .9; }
+  .nav a:hover { opacity: 1; text-decoration: underline; }
+  .btn { display: inline-block; border: 0; cursor: pointer; font: inherit;
+    font-weight: 700; background: var(--mint); color: var(--indigo);
+    padding: 8px 22px; border-radius: 999px; text-decoration: none; }
+  .btn:hover { filter: brightness(.95); }
+  /* hero */
+  .hero { background: var(--indigo); color: #fff; text-align: center;
+    padding: 56px 20px 64px; position: relative; overflow: hidden; }
+  .hero h1 { font-size: clamp(4rem, 14vw, 8rem); margin: 0; line-height: 1;
+    color: var(--cream); font-weight: 800; letter-spacing: 2px; }
+  .hero .tag { color: var(--mint); font-weight: 700; font-size: 1.2rem; margin: 6px 0 4px; }
+  .hero .sub { font-size: .85rem; opacity: .85; margin: 0 0 18px; }
+  .cloud { position: absolute; background: #cfc6f2; opacity: .8; border-radius: 999px; }
+  .star4 { position: absolute; color: var(--mint); font-size: 1.2rem; }
+  .bunny { font-size: 4rem; position: absolute; left: 6%; bottom: 18px; }
+  /* ticker */
+  .ticker { background: var(--mint); color: var(--indigo); font-weight: 700;
+    font-size: .85rem; text-align: center; padding: 8px; }
+  /* sections */
+  section.block { max-width: 1000px; margin: 0 auto; padding: 44px 24px; }
+  h2.sec { text-align: center; color: var(--indigo); font-size: 1.4rem; margin: 0 0 20px; }
+  .cols2 { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: center; }
+  @media (max-width: 640px) { .cols2 { grid-template-columns: 1fr; } }
+  .mini-card { background: var(--lav); border-radius: 22px; padding: 30px 18px;
+    text-align: center; font-weight: 700; color: var(--indigo); }
+  .mini-card small { display: block; font-weight: 500; color: var(--muted); font-size: .75rem; }
+  .circle { width: 74px; height: 74px; border-radius: 50%; background: var(--mint);
+    color: var(--indigo); font-weight: 800; display: flex; align-items: center;
+    justify-content: center; margin: 0 auto; }
+  .bul { font-size: .9rem; line-height: 2; }
+  .bul b { color: var(--indigo); }
+  /* colors panel */
+  .colors-panel { background: var(--indigo); border-radius: 26px; padding: 30px 28px; color: #fff; }
+  .colors-panel h2 { color: #fff; }
+  .color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 640px) { .color-grid { grid-template-columns: repeat(2, 1fr); } }
+  .color-card { border-radius: 16px; padding: 16px 14px; color: var(--indigo); font-size: .8rem; }
+  .color-card b { display: block; font-size: .9rem; }
+  .color-card small { color: #4a4878; }
+  .c-green { background: var(--mint); } .c-yellow { background: var(--yellow); }
+  .c-pink { background: var(--pink); } .c-white { background: #fff; }
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } }
+  .step { background: #fff; border-radius: 18px; padding: 20px 16px; font-size: .85rem;
+    box-shadow: 0 2px 10px rgba(63,61,145,.08); }
+  .step .n { width: 30px; height: 30px; border-radius: 50%; background: var(--mint);
+    color: var(--indigo); font-weight: 800; display: flex; align-items: center;
+    justify-content: center; margin-bottom: 8px; }
+  .step b { color: var(--indigo); }
+  /* faq */
+  .faq-item { background: var(--lav); border-radius: 14px; padding: 14px 18px;
+    margin-bottom: 12px; font-size: .85rem; }
+  .faq-item b { color: var(--indigo); display: block; margin-bottom: 2px; }
+  /* cta */
+  .cta { background: var(--mint); border-radius: 26px; text-align: center;
+    padding: 40px 20px; color: var(--indigo); }
+  .cta h2 { margin: 0 0 14px; font-size: 1.5rem; }
+  .cta .btn { background: var(--indigo); color: #fff; }
+  footer { text-align: center; font-size: .7rem; color: var(--muted); padding: 18px; }
+  footer b { color: var(--indigo); }
 </style>
 </head>
 <body>
-<main class="hero">
-  <a class="know" href="faq.html" aria-label="Know more">
-    <img src="figma2/Know more.png" alt="Know more">
-  </a>
+<nav class="nav">
+  <span class="logo">OCR</span>
+  <span class="spacer"></span>
+  <a href="#what">what is OCR</a>
+  <a href="#colors">colors</a>
+  <a href="#faq">faq</a>
+  <a class="btn" href="login.html">sign in</a>
+</nav>
 
-<div id="stars"></div>
+<header class="hero">
+  <span class="cloud" style="width:120px;height:34px;top:40px;left:4%"></span>
+  <span class="cloud" style="width:90px;height:26px;top:110px;right:8%"></span>
+  <span class="cloud" style="width:70px;height:22px;bottom:60px;left:22%"></span>
+  <span class="star4" style="top:30%;right:22%">✦</span>
+  <span class="star4" style="top:60%;left:12%">✦</span>
+  <span class="star4" style="top:24%;left:38%">✦</span>
+  <span class="bunny" title="mascot coming soon">🐰</span>
+  <h1>OCR</h1>
+  <div class="tag">snap it, get the word.</div>
+  <p class="sub">photos, handwriting and pdfs in. text you can copy out. no retyping.</p>
+  <a class="btn" href="login.html">sign in</a>
+</header>
 
-<script>
-  // สุ่มดาวเหลืองทั่วจอ เว้นตรงกลางไม่ให้บังเนื้อหา
-  (function () {
-    const box = document.getElementById('stars');
-    const COUNT = 16;
-    let placed = 0, guard = 0;
-    while (placed < COUNT && guard++ < 200) {
-      const left = 2 + Math.random() * 96;
-      const top = Math.random() * 95;
-      if (left > 32 && left < 68 && top > 8 && top < 78) continue; // เว้นกลาง
-      const s = document.createElement('span');
-      s.className = 'star';
-      s.textContent = '★';
-      s.style.left = left + 'vw';
-      s.style.top = top + 'vh';
-      s.style.fontSize = (12 + Math.random() * 14 | 0) + 'px';
-      s.style.setProperty('--fall', (9 + Math.random() * 9).toFixed(1) + 's');
-      s.style.animationDelay = (Math.random() * 12).toFixed(1) + 's, ' + (Math.random() * 1.8).toFixed(1) + 's';
-      box.appendChild(s);
-      placed++;
-    }
-  })();
-</script>
+<div class="ticker">snap it &nbsp;→&nbsp; run OCR &nbsp;→&nbsp; fix any line &nbsp;→&nbsp; copy it &nbsp;→&nbsp; done</div>
 
-  <div class="title"><img src="figma2/title.jpg" alt="Snap word"></div>
-  <div class="sub"><img src="figma2/Snap it, get the word.png" alt="Snap it, get the word"></div>
+<section class="block" id="what">
+  <div class="cols2">
+    <div>
+      <div class="mini-card">your scan<small>photo or pdf</small></div>
+      <div style="height:12px"></div>
+      <div class="circle">text!</div>
+    </div>
+    <div>
+      <h2 class="sec" style="text-align:left">what is OCR?</h2>
+      <div class="bul">
+        OCR turns a picture of words into words you can edit. drop a photo or pdf,
+        two ai readers read it, and you fix whatever looks off.<br>
+        • <b>snap or drop a file</b><br>
+        • <b>two ai readers cross-check it</b><br>
+        • <b>tap a line, type over it, copy</b>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <a class="folder-wrap" href="login.html" aria-label="Snap now">
-    <img class="folder" src="figma2/folder.svg" alt="folder - Snap now">
-  </a>
-</main>
+<section class="block" id="colors" style="padding-top:0">
+  <div class="colors-panel">
+    <h2 class="sec">what do the colors mean?</h2>
+    <div class="color-grid">
+      <div class="color-card c-green"><b>green</b><small>both ai readers agree. trust it.</small></div>
+      <div class="color-card c-yellow"><b>yellow</b><small>they disagree. you pick.</small></div>
+      <div class="color-card c-pink"><b>pink</b><small>can't read it. type it yourself.</small></div>
+      <div class="color-card c-white"><b>white</b><small>one engine only. not cross-checked.</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="how" style="padding-top:0">
+  <h2 class="sec">how it works</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><b>snap or drop it</b><br>jpg, png or pdf. one file at a time.</div>
+    <div class="step"><div class="n">2</div><b>hit run OCR</b><br>two ai readers go to work, big pdfs take a few minutes, and a timer shows it's alive.</div>
+    <div class="step"><div class="n">3</div><b>fix &amp; copy</b><br>tap any line and type over it, pick the right reading, copy when you're happy.</div>
+  </div>
+</section>
+
+<section class="block" id="faq" style="padding-top:0">
+  <h2 class="sec">faq</h2>
+  <div class="faq-item"><b>will my photos leak?</b>nope. your file goes to the ai readers and nothing else, then gets deleted. we don't keep your documents.</div>
+  <div class="faq-item"><b>does handwriting work?</b>yes. print, handwriting and thai digits all work. messy writing turns yellow so you know what to double-check.</div>
+  <div class="faq-item"><b>what can i upload?</b>jpg, png, and pdf up to 25mb. fat research pdfs are fine too.</div>
+  <div class="faq-item"><b>can i fix the text after scanning?</b>yep. tap any line and just type over it. copy it when you're happy.</div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="cta">
+    <h2>ready? snap something.</h2>
+    <a class="btn" href="login.html">sign in</a>
+  </div>
+</section>
+
+<footer><b>OCR</b> &nbsp;·&nbsp; only you see your scans. id cards and passports are sensitive, so only scan ones you're allowed to.</footer>
 </body>
 </html>

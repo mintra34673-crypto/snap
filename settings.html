@@ -3,47 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Settings — Snap word</title>
+<title>settings — OCR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  :root { --indigo: #3f3d91; --mint: #5fe8a3; --cream: #fffbe9;
+    --ink: #2e2c66; --muted: #8a88b8; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: #fff;
-    font-family: ui-monospace, "Courier New", Menlo, monospace;
-    color: #1c1c1c; display: flex; align-items: center; justify-content: center; }
-  .wrap { padding: 24px; width: min(520px, 94vw); }
-  .card { border: 2px solid #1c1c1c; border-radius: 28px; padding: 28px 36px 32px; }
-  .head { display: flex; justify-content: space-between; align-items: baseline;
-    margin-bottom: 6px; }
-  .head h1 { font-size: 1rem; font-weight: 400; margin: 0; }
-  button.save { border: 0; background: none; cursor: pointer; font: inherit;
-    font-size: 1rem; letter-spacing: 1px; padding: 4px 8px; }
-  button.save:hover { opacity: .6; }
-  label { display: block; font-size: .9rem; margin: 16px 0 8px; color: #333; }
-  input[type="text"] { width: 100%; font: inherit; font-size: 1rem; padding: 12px 14px;
-    border: 2px dashed #1c1c1c; border-radius: 6px; background: #fff; color: #1c1c1c; }
-  .themes { display: flex; gap: 18px; margin-top: 4px; }
-  .theme { width: 52px; height: 52px; border-radius: 10px; cursor: pointer;
-    border: 1.5px solid #ccc; background: #fff; font-size: 24px; line-height: 1;
+  body { margin: 0; min-height: 100vh; background: var(--indigo); color: var(--ink);
+    font-family: "Baloo 2", "Segoe UI", Tahoma, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; }
+  .cloud { position: absolute; background: #cfc6f2; opacity: .8; border-radius: 999px; }
+  .star4 { position: absolute; color: var(--mint); font-size: 1.1rem; }
+  .bunny { position: absolute; left: 8%; bottom: 40px; font-size: 3.4rem; }
+  .wrap { padding: 24px; width: min(560px, 94vw); position: relative; z-index: 1; }
+  .card { background: var(--cream); border-radius: 28px; padding: 28px 36px 32px; }
+  .head { display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 2px; }
+  .head h1 { font-size: 1.3rem; margin: 0; }
+  button.save { border: 0; cursor: pointer; font: inherit; font-weight: 700;
+    font-size: .85rem; background: var(--mint); color: var(--indigo);
+    padding: 6px 20px; border-radius: 999px; }
+  button.save:hover { filter: brightness(.95); }
+  .hint { font-size: .75rem; color: var(--muted); margin: 0 0 4px; }
+  label { display: block; font-size: .9rem; font-weight: 600; margin: 14px 0 6px; }
+  input[type="text"] { width: 100%; font: inherit; font-size: 1rem; padding: 12px 16px;
+    border: 2px dashed #b9b5e3; border-radius: 12px; background: #fff; color: var(--ink); }
+  input::placeholder { color: #aaa; }
+  input:focus { outline: 2px solid var(--mint); }
+  .themes { display: flex; gap: 14px; margin-top: 4px; }
+  .theme { width: 52px; height: 52px; border-radius: 12px; cursor: pointer;
+    border: 2px solid #e2def7; background: #fff; font-size: 24px; line-height: 1;
     display: flex; align-items: center; justify-content: center; padding: 0; }
-  .theme[data-c="yellow"] { color: #ffda62; border-color: #ffda62; }
-  .theme[data-c="pink"] { color: #e8a0e8; border-color: #e8a0e8; }
-  .theme[data-c="green"] { color: #8fd0a0; border-color: #8fd0a0; }
-  .theme[data-c="black"] { color: #1c1c1c; border-color: #1c1c1c; }
-  .theme[aria-pressed="true"] { border: 3px solid #1c1c1c; }
-  #msg { min-height: 1.4em; font-size: .85rem; color: #555; margin-top: 14px; }
-  .back { display: inline-block; margin-top: 18px; color: #555; font-size: .9rem;
+  .theme[data-c="yellow"] { color: #ffda62; }
+  .theme[data-c="pink"] { color: #f7a8c4; }
+  .theme[data-c="green"] { color: #5fe8a3; }
+  .theme[data-c="black"] { color: #1c1c1c; }
+  .theme[aria-pressed="true"] { border: 3px solid var(--indigo); background: var(--indigo); color: #fff; }
+  #msg { min-height: 1.4em; font-size: .85rem; color: #c2437e; margin-top: 12px; }
+  .back { display: inline-block; margin-top: 18px; color: #cfc6f2; font-size: .9rem;
     text-decoration: none; }
-  .back:hover { opacity: .65; }
+  .back:hover { color: #fff; }
 </style>
 </head>
 <body>
+  <span class="cloud" style="width:120px;height:34px;top:60px;left:6%"></span>
+  <span class="cloud" style="width:90px;height:26px;top:150px;right:10%"></span>
+  <span class="star4" style="top:30%;right:20%">✦</span>
+  <span class="star4" style="top:64%;left:12%">✦</span>
+  <span class="bunny" title="mascot coming soon">🐰</span>
 <div class="wrap">
   <div class="card">
     <div class="head">
-      <h1>Settings</h1>
+      <h1>settings</h1>
       <button class="save" id="saveBtn">save</button>
     </div>
-    <label for="scanName">Scans name</label>
-    <input id="scanName" type="text" autocomplete="off">
+    <p class="hint">name your scans, pick a vibe. you can change it later.</p>
+    <label for="scanName">scans name</label>
+    <input id="scanName" type="text" autocomplete="off" placeholder="my first scans">
     <label>color theme</label>
     <div class="themes" role="group" aria-label="color theme">
       <button class="theme" data-c="yellow" aria-pressed="true">★</button>

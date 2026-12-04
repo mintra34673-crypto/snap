@@ -3,54 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>my scans — Snap word</title>
+<title>my scans — OCR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  :root { --indigo: #3f3d91; --mint: #5fe8a3; --sky: #c9eded;
+    --ink: #2e2c66; --muted: #6f6da3; --coral: #ff7b54; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: #fff;
-    font-family: ui-monospace, "Courier New", Menlo, monospace; color: #1c1c1c;
-    display: flex; justify-content: center; }
-  .wrap { width: min(560px, 92vw); padding: 48px 16px 80px; }
-  .head { display: flex; justify-content: space-between; align-items: baseline; }
-  .head h1 { font-size: 1.2rem; margin: 0; }
-  .head .who { font-size: .8rem; color: #555; }
-  .head button.link { border: 0; background: none; cursor: pointer; font: inherit;
-    font-size: .95rem; margin-left: 12px; padding: 4px; }
-  .head button.link:hover { opacity: .6; }
-  .new { display: inline-block; margin: 18px 0 6px; font-size: .95rem;
-    color: #1c1c1c; text-decoration: underline wavy #e8a0e8 1.5px;
-    text-underline-offset: 4px; }
-  .new:hover { opacity: .7; }
-  .card { border: 2px solid #1c1c1c; border-radius: 22px; padding: 18px 24px;
-    margin: 14px auto; max-width: 460px; }
-  .card .name { font-size: 1rem; cursor: pointer; }
+  body { margin: 0; min-height: 100vh; background: var(--sky); color: var(--ink);
+    font-family: "Baloo 2", "Segoe UI", Tahoma, sans-serif; }
+  .nav { display: flex; align-items: center; gap: 10px; padding: 12px 28px;
+    background: var(--indigo); color: #fff; font-weight: 700; }
+  .nav .logo { font-weight: 800; letter-spacing: 1px; }
+  .nav .pill { background: var(--mint); color: var(--indigo); border-radius: 999px;
+    padding: 4px 16px; font-size: .8rem; }
+  .nav .spacer { flex: 1; }
+  .nav .who { font-size: .75rem; opacity: .85; font-weight: 500; }
+  .nav button { border: 0; cursor: pointer; font: inherit; font-weight: 700;
+    font-size: .8rem; background: #fff; color: var(--indigo);
+    border-radius: 999px; padding: 4px 16px; }
+  .nav button:hover { filter: brightness(.95); }
+  .wrap { width: min(760px, 94vw); margin: 0 auto; padding: 32px 16px 60px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .new { display: inline-block; margin: 6px 0 18px; font-size: .9rem; font-weight: 700;
+    color: #fff; background: var(--mint); border-radius: 999px; padding: 6px 18px;
+    text-decoration: none; color: var(--indigo); }
+  .new:hover { filter: brightness(.95); }
+  .card { background: #fff; border-radius: 18px; padding: 16px 22px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px; }
+  .card.danger { border: 2px solid var(--coral); display: block; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .card .name { font-weight: 700; cursor: pointer; flex: 1; }
   .card .name:hover { opacity: .65; }
-  .row { display: flex; justify-content: space-between; margin-top: 14px; }
-  button.link { border: 0; background: none; cursor: pointer; font: inherit;
-    font-size: .9rem; padding: 4px 2px; color: #1c1c1c; }
-  button.link:hover { opacity: .6; }
-  button.danger:hover { color: #b00020; }
-  .confirm p { margin: 6px 0 10px; font-size: .9rem; }
-  .rename { display: flex; gap: 8px; margin-top: 12px; }
-  .rename input { flex: 1; font: inherit; font-size: .9rem; padding: 8px 10px;
-    border: 2px dashed #1c1c1c; border-radius: 6px; }
-  .empty { color: #555; font-size: .9rem; margin-top: 20px; }
+  .card button { border: 0; cursor: pointer; font: inherit; font-weight: 700;
+    font-size: .8rem; border-radius: 999px; padding: 5px 16px; }
+  .btn-edit { background: var(--sky); color: var(--indigo); }
+  .btn-del { background: var(--coral); color: #fff; }
+  .btn-keep { background: var(--sky); color: var(--indigo); }
+  .card button:hover { filter: brightness(.95); }
+  .confirm p { margin: 4px 0 10px; font-size: .9rem; }
+  .confirm .row { display: flex; gap: 10px; }
+  .rename { display: flex; gap: 8px; flex: 1; }
+  .rename input { flex: 1; font: inherit; font-size: .9rem; padding: 6px 12px;
+    border: 2px dashed #b9b5e3; border-radius: 10px; }
+  .rename input:focus { outline: 2px solid var(--mint); }
+  .empty { color: var(--muted); margin-top: 20px; }
+  .THEMES { display: none; }
 </style>
 </head>
 <body>
+<nav class="nav">
+  <span class="logo">cor</span>
+  <span class="pill">my scans</span>
+  <span class="spacer"></span>
+  <span class="who" id="who"></span>
+  <button id="signOut">sign out</button>
+</nav>
 <div class="wrap">
-  <div class="head">
-    <h1>my scans</h1>
-    <div>
-      <span class="who" id="who"></span>
-      <button class="link" id="signOut">sign out</button>
-    </div>
-  </div>
+  <h1>my scans</h1>
   <a class="new" href="settings.html">+ make a new scans</a>
   <div id="list"></div>
   <p class="empty" id="empty" style="display:none">no scans yet — make one above ↑</p>
 </div>
 <script>
   const $ = id => document.getElementById(id);
+  const DOTS = { yellow: '#ffda62', pink: '#f7a8c4', green: '#5fe8a3', black: '#1c1c1c' };
   function load() {
     try { return JSON.parse(localStorage.getItem('snap_scans') || '[]'); }
     catch (e) { return []; }
@@ -58,7 +75,6 @@
   function save(list) {
     try { localStorage.setItem('snap_scans', JSON.stringify(list)); } catch (e) {}
   }
-  // ย้ายของเก่า (settings เดี่ยว) เข้าลิสต์ครั้งแรก
   (function migrate() {
     if (load().length) return;
     try {
@@ -72,6 +88,12 @@
     localStorage.removeItem('snap_current');
     location.href = 'index.html';
   };
+  function dot(theme) {
+    const d = document.createElement('span');
+    d.className = 'dot';
+    d.style.background = DOTS[theme] || DOTS.yellow;
+    return d;
+  }
   function render() {
     const box = $('list');
     box.textContent = '';
@@ -80,7 +102,8 @@
     list.forEach(sc => {
       const card = document.createElement('div');
       card.className = 'card';
-      const nm = document.createElement('div');
+      card.appendChild(dot(sc.theme));
+      const nm = document.createElement('span');
       nm.className = 'name';
       nm.textContent = sc.name;
       nm.title = 'open';
@@ -88,25 +111,23 @@
         try { localStorage.setItem('snap_current', sc.id); } catch (e) {}
         location.href = 'scan.html';
       };
-      const row = document.createElement('div');
-      row.className = 'row';
       const edit = document.createElement('button');
-      edit.className = 'link';
+      edit.className = 'btn-edit';
       edit.textContent = 'edit';
       const del = document.createElement('button');
-      del.className = 'link danger';
+      del.className = 'btn-del';
       del.textContent = 'delete';
-      row.append(edit, del);
-      card.append(nm, row);
+      card.append(nm, edit, del);
       edit.onclick = () => {
-        row.textContent = '';
+        card.textContent = '';
+        card.appendChild(dot(sc.theme));
         const wrap = document.createElement('div');
         wrap.className = 'rename';
         const inp = document.createElement('input');
         inp.value = sc.name;
         inp.setAttribute('aria-label', 'scan name');
         const ok = document.createElement('button');
-        ok.className = 'link';
+        ok.className = 'btn-edit';
         ok.textContent = 'save';
         ok.onclick = () => {
           const v = inp.value.trim();
@@ -118,26 +139,32 @@
           render();
         };
         wrap.append(inp, ok);
-        row.appendChild(wrap);
+        card.appendChild(wrap);
         inp.focus();
       };
       del.onclick = () => {
-        row.textContent = '';
+        card.textContent = '';
+        card.classList.add('danger');
         const c = document.createElement('div');
         c.className = 'confirm';
+        const t = document.createElement('div');
+        t.style.fontWeight = '700';
+        t.textContent = sc.name;
         const p = document.createElement('p');
-        p.textContent = sc.name + ' — delete it and everything in its windows?';
+        p.textContent = 'delete it and everything in its windows?';
         const keep = document.createElement('button');
-        keep.className = 'link';
+        keep.className = 'btn-keep';
         keep.textContent = 'keep it';
         const yes = document.createElement('button');
-        yes.className = 'link danger';
+        yes.className = 'btn-del';
         yes.textContent = 'delete';
         const r2 = document.createElement('div');
         r2.className = 'row';
+        r2.style.display = 'flex';
+        r2.style.gap = '10px';
         r2.append(keep, yes);
-        c.append(p, r2);
-        row.appendChild(c);
+        c.append(t, p, r2);
+        card.appendChild(c);
         keep.onclick = render;
         yes.onclick = () => {
           save(load().filter(x => x.id !== sc.id));
