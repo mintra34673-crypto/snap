@@ -3,140 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>scan — OCR</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<title>Scan — Snap word</title>
 <style>
-  :root { --indigo: #3f3d91; --mint: #5fe8a3; --cream: #fffbe9;
-    --sky: #c9eded; --ink: #2e2c66; --muted: #6f6da3;
-    --green: #5fe8a3; --yellow: #ffe37e; --pink: #f7a8c4; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: var(--sky); color: var(--ink);
-    font-family: "Baloo 2", "Segoe UI", Tahoma, sans-serif; }
-  .nav { display: flex; align-items: center; gap: 10px; padding: 12px 28px;
-    background: var(--indigo); color: #fff; font-weight: 700; }
-  .nav .logo { font-weight: 800; letter-spacing: 1px; }
-  .nav .pill { background: var(--mint); color: var(--indigo); border-radius: 999px;
-    padding: 4px 16px; font-size: .8rem; }
-  .nav .spacer { flex: 1; }
-  .nav .who { font-size: .75rem; opacity: .85; font-weight: 500; }
-  .nav button { border: 0; cursor: pointer; font: inherit; font-weight: 700;
-    font-size: .8rem; background: #fff; color: var(--indigo);
-    border-radius: 999px; padding: 4px 16px; }
-  .nav button:hover { filter: brightness(.95); }
+  body {
+    --bg: #fffbe9; --panel: #c9b896; --ink: #1c1c1c; --muted: #6b6b6b;
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font-family: ui-monospace, "Courier New", Menlo, monospace; }
+  body[data-theme="pink"]  { --bg: #fdf2f7; --panel: #bfe8cf; --ink: #1c1c1c; --muted: #6b6b6b; }
+  body[data-theme="green"] { --bg: #eef7ee; --panel: #fdf3d7; --ink: #1c1c1c; --muted: #6b6b6b; }
+  body[data-theme="black"] { --bg: #2b2d33; --panel: #5a5d66; --ink: #f0f0f0; --muted: #b5b5b5; }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 24px 40px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .top h1 { font-size: 1.1rem; font-weight: 400; margin: 0; }
+  .top .star { font-size: 20px; }
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: start; }
   .grid > * { min-width: 0; }
-  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .drop { background: #d9cff2; border: 2px dashed var(--indigo);
-    border-radius: 18px; min-height: 420px; max-height: calc(100vh - 60px);
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+    .drop { position: static; max-height: none; }
+  }
+  .drop { background: var(--panel); border: 2px dashed var(--ink);
+    border-radius: 4px; min-height: 420px; max-height: calc(100vh - 60px);
     overflow: auto; padding: 28px 20px; text-align: center;
     cursor: pointer; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 8px; }
-  .drop .dl { width: 52px; height: 52px; border-radius: 50%; background: var(--mint);
-    color: var(--indigo); font-size: 1.4rem; font-weight: 800; margin: 0 auto;
-    display: flex; align-items: center; justify-content: center; }
-  .drop p { margin: 2px 0; font-size: .95rem; font-weight: 700; }
-  .drop .muted { color: var(--muted); font-size: .8rem; font-weight: 500; }
-  .drop img { max-width: 100%; max-height: 320px; display: none; border-radius: 10px; }
+    justify-content: center; gap: 10px;
+    position: sticky; top: 20px; }
+  .drop .big { font-size: 26px; }
+  .drop p { margin: 2px 0; font-size: .9rem; }
+  .drop .muted { color: var(--muted); font-size: .8rem; }
+  .drop img { max-width: 100%; max-height: 380px; display: none;
+    border: 1px solid var(--ink); }
   .drop.has-file .placeholder { display: none; }
   .drop.has-file img { display: block; }
   #file { display: none; }
-  #scanBtn { display: none; margin-top: 12px; font: inherit; font-weight: 700;
-    border: 0; background: var(--indigo); color: #fff;
-    padding: 10px 26px; cursor: pointer; border-radius: 999px; }
-  #scanBtn:hover { filter: brightness(1.15); }
-  #scanBtn:disabled { opacity: .5; cursor: wait; }
-  .card { background: var(--cream); border-radius: 18px; padding: 22px 24px; }
-  .card h2 { font-size: 1.05rem; margin: 0 0 4px; display: flex;
-    justify-content: space-between; align-items: center; }
-  .card h2 button { border: 0; cursor: pointer; font: inherit; font-size: .75rem;
-    font-weight: 700; background: var(--lav, #d9cff2); color: var(--indigo);
-    border-radius: 999px; padding: 4px 14px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
-  .legend span { font-size: .68rem; font-weight: 700; border-radius: 999px;
-    padding: 2px 10px; color: var(--indigo); background: #eee; }
-  #out { font-size: .9rem; margin-top: 8px; overflow-wrap: anywhere; }
-  #out.summary { font-family: "Segoe UI", Tahoma, "Leelawadee UI", "Noto Sans Thai", sans-serif; line-height: 1.9; }
-  #out.summary h3 { font-size: 1.15rem; margin: 0 0 4px; font-family: "Baloo 2", sans-serif; }
-  #out.summary .author { color: var(--muted); font-size: .85rem; margin-bottom: 10px; }
-  #out.summary h4 { font-size: .95rem; margin: 14px 0 6px; font-family: "Baloo 2", sans-serif; }
+  .side h2 { font-size: .95rem; font-weight: 400; margin: 0 0 8px; }
+  .side p { font-size: .85rem; color: var(--muted); }
+  #out { white-space: pre-wrap; font-size: .9rem; margin-top: 12px; overflow-wrap: anywhere; }
+  #out.summary { white-space: normal; font-family: "Segoe UI", Tahoma, "Leelawadee UI", "Noto Sans Thai", sans-serif; line-height: 1.9; }
+  #out.summary h3 { font-size: 1.15rem; margin: 0 0 4px; }
+  #out.summary .author { color: var(--muted); font-size: .85rem; margin-bottom: 14px; }
+  #out.summary h4 { font-size: .95rem; margin: 16px 0 6px; }
   #out.summary ul { margin: 0; padding-left: 22px; }
   #out.summary li { margin-bottom: 4px; }
   #out.summary p.story { margin: 0; }
   #out.summary button.use-alt { display: inline-block; margin-top: 8px; font: inherit; font-size: .8rem;
-    border: 1px solid var(--indigo); background: transparent; color: var(--indigo);
-    padding: 4px 12px; cursor: pointer; border-radius: 999px; font-family: "Baloo 2", sans-serif; }
-  .ln { border-radius: 10px; padding: 6px 12px; margin: 6px 0; font-size: .85rem; }
-  .ln input { width: 100%; font: inherit; font-size: .85rem; border: 0; background: transparent;
-    color: var(--ink); padding: 0; }
-  .ln input:focus { outline: 2px solid var(--indigo); border-radius: 6px; }
-  .ln[data-s="PASS"] { background: var(--green); }
-  .ln[data-s="NEEDS_REVIEW"] { background: var(--yellow); }
-  .ln[data-s="UNREADABLE"] { background: var(--pink); }
-  .ln[data-s="UNCHECKED"] { background: #fff; border: 1px solid #d9d5f2; }
-  .ln .altbtn { font: inherit; font-size: .72rem; margin-top: 4px; border: 1px solid var(--indigo);
-    background: rgba(255,255,255,.6); color: var(--indigo); border-radius: 999px;
-    padding: 2px 10px; cursor: pointer; }
-  .actions { display: flex; gap: 10px; margin-top: 14px; }
-  .actions button { border: 0; cursor: pointer; font: inherit; font-weight: 700;
-    font-size: .85rem; background: var(--indigo); color: #fff;
-    border-radius: 999px; padding: 8px 22px; }
-  .actions button:hover { filter: brightness(1.2); }
-  .actions button:disabled { opacity: .5; cursor: wait; }
-  #apiBtn { font: inherit; font-size: .8rem; border: 1px solid var(--indigo);
-    background: transparent; color: var(--indigo); padding: 4px 14px;
-    cursor: pointer; border-radius: 999px; margin-top: 18px; }
-  #apiBtn:hover { background: rgba(63,61,145,.08); }
-  #apiBox { display: none; margin-top: 12px; background: #fff; border-radius: 12px;
-    padding: 14px 16px; }
+    border: 1px solid var(--ink); background: transparent; color: var(--ink);
+    padding: 4px 10px; cursor: pointer; border-radius: 4px; }
+  #out.summary button.use-alt:hover { opacity: .7; }
+  .ln { border: 1px solid var(--ink); padding: 5px 8px; margin: 5px 0; font-size: .85rem; overflow-wrap: anywhere; }
+  .ln[data-s="PASS"] { background: rgba(100, 217, 130, .25); }
+  .ln[data-s="NEEDS_REVIEW"] { background: rgba(255, 212, 0, .3); }
+  .ln[data-s="UNREADABLE"] { background: rgba(233, 75, 133, .2); }
+  .ln[data-s="UNCHECKED"] { background: transparent; opacity: .85; }
+  .ln .tag { font-size: .65rem; opacity: .7; display: block; margin-bottom: 2px; }
+  .ln button.use-alt { display: block; margin-top: 5px; font: inherit; font-size: .75rem;
+    border: 1px solid var(--ink); background: var(--bg); color: var(--ink);
+    padding: 3px 8px; cursor: pointer; border-radius: 4px; }
+  .ln button.use-alt:hover { opacity: .7; }
+  .back { display: inline-block; margin-top: 24px; color: var(--muted);
+    font-size: .9rem; text-decoration: none; }
+  .back:hover { opacity: .7; }
+  #scanBtn { display: none; margin-top: 14px; font: inherit; font-size: 1rem;
+    border: 2px solid var(--ink); background: var(--ink); color: var(--bg);
+    padding: 10px 26px; cursor: pointer; border-radius: 8px; }
+  #scanBtn:hover { opacity: .8; }
+  #scanBtn:disabled { opacity: .4; cursor: wait; }
+  #apiBtn { font: inherit; font-size: .8rem; border: 1px solid var(--ink);
+    background: transparent; color: var(--ink); padding: 4px 12px;
+    cursor: pointer; border-radius: 20px; }
+  #apiBtn:hover { opacity: .7; }
+  #apiBox { display: none; margin-top: 18px; border: 1px solid var(--ink);
+    border-radius: 8px; padding: 14px 16px; }
   #apiBox h4 { margin: 12px 0 6px; font-size: .85rem; }
   #apiBox h4:first-child { margin-top: 0; }
-  #apiBox pre { background: #f1efff; padding: 10px 12px; border-radius: 8px;
-    overflow-x: auto; font-size: .72rem; line-height: 1.6; margin: 0; }
+  #apiBox pre { background: rgba(0,0,0,.06); padding: 10px 12px; border-radius: 6px;
+    overflow-x: auto; font-size: .75rem; line-height: 1.6; margin: 0; }
   #apiBox button.copy { font: inherit; font-size: .75rem; margin-top: 6px;
-    border: 1px solid var(--indigo); background: transparent; color: var(--indigo);
-    padding: 3px 12px; cursor: pointer; border-radius: 999px; }
+    border: 1px solid var(--ink); background: transparent; color: var(--ink);
+    padding: 3px 10px; cursor: pointer; border-radius: 4px; }
 </style>
 </head>
 <body data-theme="yellow">
-<div class="nav">
-  <span class="logo">ocr</span>
-  <span class="pill">my scans</span>
-  <span class="spacer"></span>
-  <span class="who" id="whoNav"></span>
-  <button id="signOutNav">sign out</button>
-</div>
 <div class="wrap">
+  <div class="top">
+    <h1 id="title">New scan</h1>
+    <span class="star" id="themeStar">★</span>
+  </div>
   <div class="grid">
     <div class="drop" id="drop">
       <div class="placeholder">
-        <div class="dl">↓</div>
-        <p>drop your file here</p>
-        <p class="muted">photo or pdf, up to 25mb, one file</p>
+        <div class="big">★</div>
+        <p>drop file here</p>
+        <p class="muted">your file will show up here</p>
         <p class="muted" id="aboutFile">about your file here</p>
       </div>
       <img id="preview" alt="scan preview">
       <button id="scanBtn">scan this file →</button>
     </div>
-    <div class="card">
-      <h2><span id="title">your text</span> <button id="shareBtn" title="copy all">share</button></h2>
-      <div class="legend">
-        <span style="background:var(--green)">agree</span>
-        <span style="background:var(--yellow)">you pick</span>
-        <span style="background:var(--pink)">type it</span>
-        <span style="background:#fff;border:1px solid #d9d5f2">single reader</span>
-      </div>
+    <div class="side">
+      <h2>Your text</h2>
+      <p>your text will show up here</p>
       <div id="lines"></div>
-      <div id="out">your text will show up here</div>
-      <div class="actions">
-        <button id="runBtn" disabled>run ocr</button>
-        <button id="copyBtn" disabled>copy text</button>
-      </div>
+      <div id="out"></div>
     </div>
   </div>
   <input id="file" type="file" accept="image/*,.pdf">
-  <br><a class="back" href="scans.html" style="color:var(--muted);font-size:.9rem;text-decoration:none">← my scans</a>
+  <br><a class="back" href="scans.html">← my scans</a>
   <button id="apiBtn">&lt;/&gt; API code</button>
   <div id="apiBox">
     <h4>curl</h4>
@@ -182,24 +155,22 @@
   const COLORS = { yellow: '#ffda62', pink: '#e8a0e8', green: '#8fd0a0', black: '#1c1c1c' };
   let theme = 'yellow';
   try {
-    const titleEl = document.getElementById('title');
     const cur = localStorage.getItem('snap_current');
     const list = JSON.parse(localStorage.getItem('snap_scans') || '[]');
     const it = list.find(x => x.id === cur) || list[list.length - 1];
     if (it) {
-      if (titleEl) titleEl.textContent = it.name;
+      document.getElementById('title').textContent = it.name;
       if (COLORS[it.theme]) theme = it.theme;
     } else {
       const s = JSON.parse(localStorage.getItem('snap_settings') || '{}');
-      if (s.scanName && titleEl) titleEl.textContent = s.scanName;
+      if (s.scanName) document.getElementById('title').textContent = s.scanName;
       if (s.theme && COLORS[s.theme]) theme = s.theme;
     }
   } catch (e) {}
-  try { document.getElementById('whoNav').textContent = localStorage.getItem('snap_user') || ''; } catch (e) {}
-  document.getElementById('signOutNav').onclick = () => {
-    try { localStorage.removeItem('snap_user'); localStorage.removeItem('snap_current'); } catch (e) {}
-    location.href = 'index.html';
-  };
+  document.body.dataset.theme = theme;
+  const star = document.getElementById('themeStar');
+  star.style.color = COLORS[theme];
+  if (theme === 'black') star.style.textShadow = '0 0 10px #ffda62';
   const file = document.getElementById('file');
   const drop = document.getElementById('drop');
   drop.onclick = () => file.click();
@@ -209,8 +180,6 @@
   let pendingFile = null;
   let scanToken = 0;
   const scanBtn = document.getElementById('scanBtn');
-  const runBtn = document.getElementById('runBtn');
-  const copyBtn = document.getElementById('copyBtn');
   function pick(f) {
     // ไฟล์ใหม่มาตัดงานเก่าทิ้ง กันข้อมูลเก่าปน
     scanToken++;
@@ -229,8 +198,6 @@
     document.getElementById('out').textContent = 'press “scan this file →” when ready';
     scanBtn.style.display = 'inline-block';
     scanBtn.disabled = false;
-    runBtn.disabled = true;
-    copyBtn.disabled = true;
   }
   scanBtn.onclick = (e) => {
     e.stopPropagation();
@@ -238,28 +205,7 @@
     scanBtn.disabled = true;
     read(pendingFile, scanToken);
   };
-  runBtn.onclick = () => {
-    if (!pendingFile) return;
-    runBtn.disabled = true;
-    read(pendingFile, ++scanToken);
-  };
-  copyBtn.onclick = async () => {
-    const t = currentText();
-    try { await navigator.clipboard.writeText(t); copyBtn.textContent = 'copied ✓'; }
-    catch (e) { copyBtn.textContent = 'ลากคลุมเอง'; }
-    setTimeout(() => { copyBtn.textContent = 'copy text'; }, 1500);
-  };
-  document.getElementById('shareBtn').onclick = async () => {
-    const t = currentText();
-    if (!t) return;
-    try { await navigator.clipboard.writeText(t); } catch (e) {}
-  };
-  function currentText() {
-    const inputs = [...document.querySelectorAll('#lines .ln input')];
-    if (inputs.length) return inputs.map(i => i.value).join('\n');
-    return document.getElementById('out').textContent;
-  }
-  const LINE_LABEL = null;
+  const LINE_LABEL = { PASS: '✓ match', NEEDS_REVIEW: '⚠ check', UNREADABLE: '✕ unreadable', UNCHECKED: '○ single' };
   function renderLines(data) {
     const box = document.getElementById('lines');
     box.textContent = '';
@@ -268,29 +214,28 @@
         const row = document.createElement('div');
         row.className = 'ln';
         row.dataset.s = l.status;
-        const inp = document.createElement('input');
-        inp.value = l.text;
-        inp.setAttribute('aria-label', l.status);
-        row.appendChild(inp);
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = LINE_LABEL[l.status] || l.status;
+        const tx = document.createElement('div');
+        tx.textContent = l.text;
+        row.append(tag, tx);
         if (l.alt) {
           const b = document.createElement('button');
-          b.className = 'altbtn';
-          b.textContent = 'use this: ' + l.alt.slice(0, 60);
-          b.onclick = () => { inp.value = l.alt; row.dataset.s = 'PASS'; b.remove(); };
+          b.className = 'use-alt';
+          b.textContent = 'other reading: ' + l.alt.slice(0, 80) + ' — use this';
+          b.onclick = () => { tx.textContent = l.alt; row.dataset.s = 'PASS'; tag.textContent = '✓ picked'; b.remove(); };
           row.appendChild(b);
         }
         if (l.note) {
           const n = document.createElement('div');
-          n.style.cssText = 'font-size:.68rem;opacity:.7;margin-top:2px';
+          n.className = 'tag';
           n.textContent = l.note;
           row.appendChild(n);
         }
         box.appendChild(row);
       });
     });
-    const has = box.children.length > 0;
-    copyBtn.disabled = !has;
-    runBtn.disabled = false;
   }
   function renderSummary(text, fullText, pageCount, conf, flags) {
     const out = document.getElementById('out');
@@ -334,20 +279,8 @@
     const au = document.createElement('div');
     au.className = 'author';
     au.textContent = 'โดย ' + (secs.author || 'ไม่ระบุ');
-    const h4 = document.createElement('h4');
-    h4.textContent = 'เรื่องที่ควรรู้';
-    const ul = document.createElement('ul');
-    secs.points.forEach(p => {
-      const li = document.createElement('li');
-      li.textContent = p;
-      ul.appendChild(li);
-    });
-    const h4b = document.createElement('h4');
-    h4b.textContent = 'เนื้อเรื่อง';
-    const story = document.createElement('p');
-    story.className = 'story';
-    story.textContent = secs.story.trim();
     out.append(h3, au);
+    // ข้อความในภาพไว้บนสุด
     if (fullText && fullText.trim()) {
       const h4c = document.createElement('h4');
       h4c.textContent = 'ข้อความในภาพ';
@@ -366,7 +299,21 @@
       };
       out.append(h4c, pre, cp);
     }
+    const h4 = document.createElement('h4');
+    h4.textContent = 'เรื่องที่ควรรู้';
+    const ul = document.createElement('ul');
+    secs.points.forEach(p => {
+      const li = document.createElement('li');
+      li.textContent = p;
+      ul.appendChild(li);
+    });
+    const h4b = document.createElement('h4');
+    h4b.textContent = 'เนื้อเรื่อง';
+    const story = document.createElement('p');
+    story.className = 'story';
+    story.textContent = secs.story.trim();
     out.append(h4, ul, h4b, story);
+    // จุดที่ไม่มั่นใจ: บรรทัดที่ติดธง (เหลือง/ชมพู) พร้อมคำอ่านสำรอง
     flags = flags || [];
     if (flags.length) {
       const h4d = document.createElement('h4');
@@ -386,8 +333,6 @@
     const out = document.getElementById('out');
     out.classList.remove('summary');
     document.getElementById('lines').textContent = '';
-    runBtn.disabled = true;
-    copyBtn.disabled = true;
     const t0 = Date.now();
     out.textContent = 'reading… 0s';
     const timer = setInterval(() => {
@@ -441,7 +386,7 @@
         '\n(open a terminal in cor/ and run: .venv\\Scripts\\python -m uvicorn app.main:app --port 8000)';
     } finally {
       clearInterval(timer);
-      if (my === scanToken) { scanBtn.disabled = false; runBtn.disabled = false; }
+      if (my === scanToken) scanBtn.disabled = false;
     }
   }
 </script>
