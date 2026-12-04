@@ -1,9 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>scan โ€” OCR</title>
+<title>scan — OCR</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -111,13 +111,13 @@
   <div class="grid">
     <div class="drop" id="drop">
       <div class="placeholder">
-        <div class="dl">โ“</div>
+        <div class="dl">↓</div>
         <p>drop your file here</p>
         <p class="muted">photo or pdf, up to 25mb, one file</p>
         <p class="muted" id="aboutFile">about your file here</p>
       </div>
       <img id="preview" alt="scan preview">
-      <button id="scanBtn">scan this file โ’</button>
+      <button id="scanBtn">scan this file →</button>
     </div>
     <div class="card">
       <h2><span id="title">your text</span> <button id="shareBtn" title="copy all">share</button></h2>
@@ -136,7 +136,7 @@
     </div>
   </div>
   <input id="file" type="file" accept="image/*,.pdf">
-  <br><a class="back" href="scans.html" style="color:var(--muted);font-size:.9rem;text-decoration:none">โ my scans</a>
+  <br><a class="back" href="scans.html" style="color:var(--muted);font-size:.9rem;text-decoration:none">← my scans</a>
   <button id="apiBtn">&lt;/&gt; API code</button>
   <div id="apiBox">
     <h4>curl</h4>
@@ -150,21 +150,21 @@
 <script>
   const API = 'http://127.0.0.1:8000';
   document.getElementById('apiCurl').textContent =
-    '# OCR เธญเนเธฒเธเธฃเธนเธ/PDF\ncurl -X POST "' + API + '/ocr?second=true&fast=false" \\\n' +
+    '# OCR อ่านรูป/PDF\ncurl -X POST "' + API + '/ocr?second=true&fast=false" \\\n' +
     '  -F "file=@document.jpg"\n\n' +
-    '# เธชเธฃเธธเธเธเนเธญเธเธงเธฒเธก (เธชเนเธ text เธ—เธตเนเนเธ”เนเธเธฒเธ /ocr)\n' +
+    '# สรุปข้อความ (ส่ง text ที่ได้จาก /ocr)\n' +
     'curl -X POST "' + API + '/summarize" \\\n' +
     '  -H "Content-Type: application/json" \\\n' +
     '  -d \'{"text": "..."}\'';
   document.getElementById('apiPy').textContent =
     'import requests\n\n' +
     'API = "' + API + '"\n\n' +
-    '# OCR เธญเนเธฒเธเธฃเธนเธ/PDF\n' +
+    '# OCR อ่านรูป/PDF\n' +
     'with open("document.jpg", "rb") as f:\n' +
     '    r = requests.post(API + "/ocr", params={"second": True},\n' +
     '                      files={"file": f}, timeout=600)\n' +
     'text = r.json()["text"]\n\n' +
-    '# เธชเธฃเธธเธเธเนเธญเธเธงเธฒเธก\n' +
+    '# สรุปข้อความ\n' +
     's = requests.post(API + "/summarize", json={"text": text}, timeout=300)\n' +
     'print(s.json()["summary"])';
   document.getElementById('apiBtn').onclick = () => {
@@ -175,8 +175,8 @@
     b.onclick = async () => {
       try {
         await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);
-        b.textContent = 'copied โ“';
-      } catch (e) { b.textContent = 'copy เนเธกเนเนเธ”เน เนเธซเนเธฅเธฒเธเธเธฅเธธเธกเน€เธญเธ'; }
+        b.textContent = 'copied ✓';
+      } catch (e) { b.textContent = 'copy ไม่ได้ ให้ลากคลุมเอง'; }
     };
   });
   const COLORS = { yellow: '#ffda62', pink: '#e8a0e8', green: '#8fd0a0', black: '#1c1c1c' };
@@ -212,13 +212,13 @@
   const runBtn = document.getElementById('runBtn');
   const copyBtn = document.getElementById('copyBtn');
   function pick(f) {
-    // เนเธเธฅเนเนเธซเธกเนเธกเธฒเธ•เธฑเธ”เธเธฒเธเน€เธเนเธฒเธ—เธดเนเธ เธเธฑเธเธเนเธญเธกเธนเธฅเน€เธเนเธฒเธเธ
+    // ไฟล์ใหม่มาตัดงานเก่าทิ้ง กันข้อมูลเก่าปน
     scanToken++;
     pendingFile = f;
     document.getElementById('aboutFile').textContent =
-      f.name + ' ยท ' + Math.round(f.size / 1024) + ' KB';
+      f.name + ' · ' + Math.round(f.size / 1024) + ' KB';
     const img = document.getElementById('preview');
-    // เธฅเนเธฒเธเธเธฃเธตเธงเธดเธงเน€เธเนเธฒเธ—เธธเธเธเธฃเธฑเนเธเธเนเธญเธ เธเธฑเธเธฃเธนเธเธเนเธฒเธเธเธฒเธเนเธเธฅเนเธเนเธญเธเธซเธเนเธฒ
+    // ล้างพรีวิวเก่าทุกครั้งก่อน กันรูปค้างจากไฟล์ก่อนหน้า
     img.removeAttribute('src');
     drop.classList.remove('has-file');
     if (f.type.startsWith('image/')) {
@@ -226,7 +226,7 @@
       drop.classList.add('has-file');
     }
     document.getElementById('lines').textContent = '';
-    document.getElementById('out').textContent = 'press โ€scan this file โ’โ€ when ready';
+    document.getElementById('out').textContent = 'press “scan this file →” when ready';
     scanBtn.style.display = 'inline-block';
     scanBtn.disabled = false;
     runBtn.disabled = true;
@@ -245,8 +245,8 @@
   };
   copyBtn.onclick = async () => {
     const t = currentText();
-    try { await navigator.clipboard.writeText(t); copyBtn.textContent = 'copied โ“'; }
-    catch (e) { copyBtn.textContent = 'เธฅเธฒเธเธเธฅเธธเธกเน€เธญเธ'; }
+    try { await navigator.clipboard.writeText(t); copyBtn.textContent = 'copied ✓'; }
+    catch (e) { copyBtn.textContent = 'ลากคลุมเอง'; }
     setTimeout(() => { copyBtn.textContent = 'copy text'; }, 1500);
   };
   document.getElementById('shareBtn').onclick = async () => {
@@ -299,43 +299,43 @@
     if (conf && conf.confidence !== null && conf.confidence !== undefined) {
       const c = document.createElement('div');
       c.className = 'author';
-      c.textContent = 'เธเธงเธฒเธกเธกเธฑเนเธเนเธ ~' + conf.confidence + '% (เธ•เธฃเธเธเธฑเธ ' +
-        conf.counts.passed + ' เธเธฒเธ ' + conf.counts.checked + ' เธเธฃเธฃเธ—เธฑเธ”เธ—เธตเนเธ•เธฃเธงเธเนเธฅเนเธง)';
+      c.textContent = 'ความมั่นใจ ~' + conf.confidence + '% (ตรงกัน ' +
+        conf.counts.passed + ' จาก ' + conf.counts.checked + ' บรรทัดที่ตรวจแล้ว)';
       out.appendChild(c);
     } else {
       const c = document.createElement('div');
       c.className = 'author';
-      c.textContent = 'เนเธซเธกเธ”เน€เธเธฃเธทเนเธญเธเน€เธ”เธตเธขเธง โ€” เธขเธฑเธเนเธกเนเนเธ”เนเธ•เธฃเธงเธเธเนเธฒเธก';
+      c.textContent = 'โหมดเครื่องเดียว — ยังไม่ได้ตรวจข้าม';
       out.appendChild(c);
     }
     const secs = { title: '', author: '', points: [], story: '' };
     let mode = '';
     text.split('\n').forEach(raw => {
       const line = raw.trim();
-      if (/^เธเธทเนเธญเน€เธฃเธทเนเธญเธ\s*:/.test(line)) { secs.title = line.replace(/^เธเธทเนเธญเน€เธฃเธทเนเธญเธ\s*:/, '').trim(); mode = ''; }
-      else if (/^เธเธทเนเธญเธเธนเนเนเธ•เนเธ\s*:/.test(line)) { secs.author = line.replace(/^เธเธทเนเธญเธเธนเนเนเธ•เนเธ\s*:/, '').trim(); mode = ''; }
-      else if (/^เน€เธฃเธทเนเธญเธเธ—เธตเนเธเธงเธฃเธฃเธนเน\s*:/.test(line)) {
-        const rest = line.replace(/^เน€เธฃเธทเนเธญเธเธ—เธตเนเธเธงเธฃเธฃเธนเน\s*:/, '').trim();
+      if (/^ชื่อเรื่อง\s*:/.test(line)) { secs.title = line.replace(/^ชื่อเรื่อง\s*:/, '').trim(); mode = ''; }
+      else if (/^ชื่อผู้แต่ง\s*:/.test(line)) { secs.author = line.replace(/^ชื่อผู้แต่ง\s*:/, '').trim(); mode = ''; }
+      else if (/^เรื่องที่ควรรู้\s*:/.test(line)) {
+        const rest = line.replace(/^เรื่องที่ควรรู้\s*:/, '').trim();
         if (rest) secs.points.push(rest);
         mode = 'points';
       }
-      else if (/^เน€เธเธทเนเธญเน€เธฃเธทเนเธญเธ\s*:/.test(line)) {
-        const rest = line.replace(/^เน€เธเธทเนเธญเน€เธฃเธทเนเธญเธ\s*:/, '').trim();
+      else if (/^เนื้อเรื่อง\s*:/.test(line)) {
+        const rest = line.replace(/^เนื้อเรื่อง\s*:/, '').trim();
         if (rest) secs.story += rest + ' ';
         mode = 'story';
       }
       else if (!line) { mode = mode === 'points' ? '' : mode; }
-      else if (mode === 'points' || /^[-โ€ข]/.test(line)) { secs.points.push(line.replace(/^[-โ€ข]\s*/, '')); mode = 'points'; }
+      else if (mode === 'points' || /^[-•]/.test(line)) { secs.points.push(line.replace(/^[-•]\s*/, '')); mode = 'points'; }
       else if (mode === 'story') { secs.story += line + ' '; }
       else if (!secs.title) { secs.title = line; }
     });
     const h3 = document.createElement('h3');
-    h3.textContent = secs.title || 'เธชเธฃเธธเธ';
+    h3.textContent = secs.title || 'สรุป';
     const au = document.createElement('div');
     au.className = 'author';
-    au.textContent = 'เนเธ”เธข ' + (secs.author || 'เนเธกเนเธฃเธฐเธเธธ');
+    au.textContent = 'โดย ' + (secs.author || 'ไม่ระบุ');
     const h4 = document.createElement('h4');
-    h4.textContent = 'เน€เธฃเธทเนเธญเธเธ—เธตเนเธเธงเธฃเธฃเธนเน';
+    h4.textContent = 'เรื่องที่ควรรู้';
     const ul = document.createElement('ul');
     secs.points.forEach(p => {
       const li = document.createElement('li');
@@ -343,26 +343,26 @@
       ul.appendChild(li);
     });
     const h4b = document.createElement('h4');
-    h4b.textContent = 'เน€เธเธทเนเธญเน€เธฃเธทเนเธญเธ';
+    h4b.textContent = 'เนื้อเรื่อง';
     const story = document.createElement('p');
     story.className = 'story';
     story.textContent = secs.story.trim();
     out.append(h3, au);
     if (fullText && fullText.trim()) {
       const h4c = document.createElement('h4');
-      h4c.textContent = 'เธเนเธญเธเธงเธฒเธกเนเธเธ เธฒเธ';
+      h4c.textContent = 'ข้อความในภาพ';
       const pre = document.createElement('p');
       pre.className = 'story';
       pre.style.whiteSpace = 'pre-wrap';
       pre.textContent = fullText.trim();
       const cp = document.createElement('button');
       cp.className = 'use-alt';
-      cp.textContent = 'เธเธฑเธ”เธฅเธญเธเธเนเธญเธเธงเธฒเธก';
+      cp.textContent = 'คัดลอกข้อความ';
       cp.onclick = async () => {
         try {
           await navigator.clipboard.writeText(fullText.trim());
-          cp.textContent = 'เธเธฑเธ”เธฅเธญเธเนเธฅเนเธง โ“';
-        } catch (e) { cp.textContent = 'เธเธฑเธ”เธฅเธญเธเนเธกเนเนเธ”เน เนเธซเนเธฅเธฒเธเธเธฅเธธเธกเน€เธญเธ'; }
+          cp.textContent = 'คัดลอกแล้ว ✓';
+        } catch (e) { cp.textContent = 'คัดลอกไม่ได้ ให้ลากคลุมเอง'; }
       };
       out.append(h4c, pre, cp);
     }
@@ -370,12 +370,12 @@
     flags = flags || [];
     if (flags.length) {
       const h4d = document.createElement('h4');
-      h4d.textContent = 'เธเธธเธ”เธ—เธตเนเนเธกเนเธกเธฑเนเธเนเธ (' + flags.length + ')';
+      h4d.textContent = 'จุดที่ไม่มั่นใจ (' + flags.length + ')';
       out.appendChild(h4d);
       const ul2 = document.createElement('ul');
       flags.forEach(fl => {
         const li = document.createElement('li');
-        li.textContent = fl.text + (fl.alt ? '  โ” เธญเธตเธเน€เธเธฃเธทเนเธญเธเธญเนเธฒเธเธงเนเธฒ: ' + fl.alt : '') +
+        li.textContent = fl.text + (fl.alt ? '  ↔ อีกเครื่องอ่านว่า: ' + fl.alt : '') +
           (fl.note ? ' [' + fl.note + ']' : '');
         ul2.appendChild(li);
       });
@@ -389,27 +389,27 @@
     runBtn.disabled = true;
     copyBtn.disabled = true;
     const t0 = Date.now();
-    out.textContent = 'readingโ€ฆ 0s';
+    out.textContent = 'reading… 0s';
     const timer = setInterval(() => {
       if (my !== scanToken) { clearInterval(timer); return; }
-      out.textContent = 'readingโ€ฆ ' + Math.round((Date.now() - t0) / 1000) +
+      out.textContent = 'reading… ' + Math.round((Date.now() - t0) / 1000) +
         's (big PDFs take ~1 min per page, keep this tab open)';
     }, 1000);
     try {
       const fd = new FormData();
       fd.append('file', f);
       const r = await fetch(API + '/ocr?second=true&fast=false', { method: 'POST', body: fd });
-      if (my !== scanToken) return; // เนเธเธฅเนเนเธซเธกเนเธกเธฒเนเธฅเนเธง เธ—เธดเนเธเธเธฅเน€เธเนเธฒ
+      if (my !== scanToken) return; // ไฟล์ใหม่มาแล้ว ทิ้งผลเก่า
       if (!r.ok) throw new Error('OCR ' + r.status);
       const data = await r.json();
       if (my !== scanToken) return;
       renderLines(data);
       if (my !== scanToken) return;
       if (!data.text || !data.text.trim()) {
-        out.textContent = 'เธญเนเธฒเธเนเธกเนเน€เธเธญเธ•เธฑเธงเธญเธฑเธเธฉเธฃเน€เธฅเธข เธฅเธญเธเธฃเธนเธเธ—เธตเนเธเธฑเธ”/เนเธซเธเนเธเธงเนเธฒเธเธตเน';
+        out.textContent = 'อ่านไม่เจอตัวอักษรเลย ลองรูปที่ชัด/ใหญ่กว่านี้';
         return;
       }
-      out.textContent = 'โ€”โ€” summarizing โ€”โ€”';
+      out.textContent = '—— summarizing ——';
       try {
         const s = await fetch(API + '/summarize', {
           method: 'POST',
@@ -433,7 +433,7 @@
       } catch (e2) {
         if (my !== scanToken) return;
         out.textContent =
-          'โ€”โ€” summary failed (' + e2.message + '), press scan again to retry โ€”โ€”';
+          '—— summary failed (' + e2.message + '), press scan again to retry ——';
       }
     } catch (e) {
       if (my !== scanToken) return;
