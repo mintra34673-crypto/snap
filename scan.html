@@ -67,17 +67,6 @@
   #out.summary button.use-alt { display: inline-block; margin-top: 8px; font: inherit; font-size: .8rem;
     border: 1px solid var(--indigo); background: transparent; color: var(--indigo);
     padding: 4px 12px; cursor: pointer; border-radius: 999px; font-family: "Baloo 2", sans-serif; }
-  .ln { border-radius: 10px; padding: 6px 12px; margin: 6px 0; font-size: .85rem; }
-  .ln input { width: 100%; font: inherit; font-size: .85rem; border: 0; background: transparent;
-    color: var(--ink); padding: 0; }
-  .ln input:focus { outline: 2px solid var(--indigo); border-radius: 6px; }
-  .ln[data-s="PASS"] { background: var(--green); }
-  .ln[data-s="NEEDS_REVIEW"] { background: var(--yellow); }
-  .ln[data-s="UNREADABLE"] { background: var(--pink); }
-  .ln[data-s="UNCHECKED"] { background: #fff; border: 1px solid #d9d5f2; }
-  .ln .altbtn { font: inherit; font-size: .72rem; margin-top: 4px; border: 1px solid var(--indigo);
-    background: rgba(255,255,255,.6); color: var(--indigo); border-radius: 999px;
-    padding: 2px 10px; cursor: pointer; }
   .actions { display: flex; gap: 10px; margin-top: 14px; }
   .actions button { border: 0; cursor: pointer; font: inherit; font-weight: 700;
     font-size: .85rem; background: var(--indigo); color: #fff;
@@ -127,7 +116,6 @@
         <span style="background:var(--pink)">type it</span>
         <span style="background:#fff;border:1px solid #d9d5f2">single reader</span>
       </div>
-      <div id="lines"></div>
       <div id="out">your text will show up here</div>
       <div class="actions">
         <button id="runBtn" disabled>run ocr</button>
@@ -225,7 +213,6 @@
       img.src = URL.createObjectURL(f);
       drop.classList.add('has-file');
     }
-    document.getElementById('lines').textContent = '';
     document.getElementById('out').textContent = 'press “scan this file →” when ready';
     scanBtn.style.display = 'inline-block';
     scanBtn.disabled = false;
@@ -255,42 +242,7 @@
     try { await navigator.clipboard.writeText(t); } catch (e) {}
   };
   function currentText() {
-    const inputs = [...document.querySelectorAll('#lines .ln input')];
-    if (inputs.length) return inputs.map(i => i.value).join('\n');
     return document.getElementById('out').textContent;
-  }
-  const LINE_LABEL = null;
-  function renderLines(data) {
-    const box = document.getElementById('lines');
-    box.textContent = '';
-    (data.pages || []).forEach(pg => {
-      (pg.lines || []).forEach(l => {
-        const row = document.createElement('div');
-        row.className = 'ln';
-        row.dataset.s = l.status;
-        const inp = document.createElement('input');
-        inp.value = l.text;
-        inp.setAttribute('aria-label', l.status);
-        row.appendChild(inp);
-        if (l.alt) {
-          const b = document.createElement('button');
-          b.className = 'altbtn';
-          b.textContent = 'use this: ' + l.alt.slice(0, 60);
-          b.onclick = () => { inp.value = l.alt; row.dataset.s = 'PASS'; b.remove(); };
-          row.appendChild(b);
-        }
-        if (l.note) {
-          const n = document.createElement('div');
-          n.style.cssText = 'font-size:.68rem;opacity:.7;margin-top:2px';
-          n.textContent = l.note;
-          row.appendChild(n);
-        }
-        box.appendChild(row);
-      });
-    });
-    const has = box.children.length > 0;
-    copyBtn.disabled = !has;
-    runBtn.disabled = false;
   }
   function renderSummary(text, fullText, pageCount, conf, flags) {
     const out = document.getElementById('out');
@@ -403,8 +355,6 @@
       if (!r.ok) throw new Error('OCR ' + r.status);
       const data = await r.json();
       if (my !== scanToken) return;
-      renderLines(data);
-      if (my !== scanToken) return;
       if (!data.text || !data.text.trim()) {
         out.textContent = 'อ่านไม่เจอตัวอักษรเลย ลองรูปที่ชัด/ใหญ่กว่านี้';
         return;
@@ -430,6 +380,7 @@
           .map(l => ({ text: l.text, alt: l.alt || '', note: l.note || '' })));
         renderSummary(sj.summary, data.text, (data.pages || []).length,
           { confidence: data.confidence, counts: data.counts }, flags);
+        copyBtn.disabled = false;
       } catch (e2) {
         if (my !== scanToken) return;
         out.textContent =
